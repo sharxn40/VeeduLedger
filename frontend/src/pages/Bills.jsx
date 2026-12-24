@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { useFinancialData } from '../hooks/useFinancialData';
+import { useTenants } from '../hooks/useTenants';
 import { useBuildings } from '../hooks/useBuildings';
 import { unitService } from '../services/unitService';
 import { billService } from '../services/billService';
@@ -40,6 +41,7 @@ const BILL_TYPES = [
 
 const Bills = () => {
   const { currentUser } = useAuth();
+  const { tenants } = useTenants(currentUser.uid);
   const { notify, confirm } = useNotification();
   
   // Filters & Search State
@@ -108,6 +110,7 @@ const Bills = () => {
         ...formData, 
         buildingName: b?.name, 
         unitNumber: u?.unitNumber, 
+        tenantId: tenants.find(tenant => tenant.unitIds?.includes(formData.unitId))?.id || null,
         ownerId: currentUser.uid, 
         amount: parseFloat(formData.amount) || 0,
         consumerNumber: u?.consumerNumber || 'Not Set',

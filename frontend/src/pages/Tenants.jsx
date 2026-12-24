@@ -1,14 +1,30 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTenants } from '../hooks/useTenants';
 import { tenantService } from '../services/tenantService';
-import { UserPlus, Loader2, Phone, Building2, Home, IndianRupee, Eye, Trash2 } from 'lucide-react';
+import { useNotification } from '../context/NotificationContext';
+import { UserPlus, Loader2, Phone, Home, Eye, Trash2, Mail, CheckCircle2 } from 'lucide-react';
 import EmptyState from '../components/ui/EmptyState';
 
 const Tenants = () => {
   const { currentUser } = useAuth();
   const { tenants, loading, refresh } = useTenants(currentUser.uid);
+  const { notify } = useNotification();
+  const [inviteLoading, setInviteLoading] = useState(null);
+
+  const handleInvite = async (tenant) => {
+    setInviteLoading(tenant.id);
+    try {
+      const email = await tenantService.sendInvite(tenant.id);
+      notify('success', `Sign-in link sent to ${email}.`);
+    } catch (err) {
+      console.error('Failed to send tenant invitation:', err);
+      notify('error', 'Could not send the invitation. Check the email and Firebase email-link settings.');
+    } finally {
+      setInviteLoading(null);
+    }
+  };
 
   const handleDelete = async (id, unitIds) => {
     if (window.confirm('Are you sure you want to remove this tenant? All associated units will be marked as vacant.')) {
@@ -72,8 +88,8 @@ const Tenants = () => {
                       </p>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100">
-                    Active
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${tenant.userId ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-100'}`}>
+                    {tenant.userId ? 'Portal active' : 'Invite pending'}
                   </span>
                 </div>
 
@@ -99,6 +115,17 @@ const Tenants = () => {
                     <Eye size={16} />
                     View Details
                   </Link>
+                  {!tenant.userId && tenant.email && (
+                    <button
+                      type="button"
+                      onClick={() => handleInvite(tenant)}
+                      disabled={inviteLoading === tenant.id}
+                      aria-label={`Resend portal invitation to ${tenant.name}`}
+                      className="px-4 bg-indigo-50 text-indigo-700 rounded-xl hover:bg-indigo-100 transition-colors disabled:opacity-50"
+                    >
+                      {inviteLoading === tenant.id ? <Loader2 size={18} className="animate-spin" /> : <Mail size={18} />}
+                    </button>
+                  )}
                   <button 
                     onClick={() => handleDelete(tenant.id, tenant.unitIds)}
                     className="px-4 bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-colors"
@@ -131,9 +158,12 @@ const Tenants = () => {
                         <div className="font-bold text-gray-900">{tenant.name}</div>
                       </td>
                       <td className="px-8 py-6">
-                        <div className="text-sm text-gray-600 flex items-center gap-2">
-                          <Phone size={14} className="text-gray-400" />
-                          {tenant.phone}
+                        <div className="space-y-1">
+                          <div className="text-sm text-gray-600 flex items-center gap-2">
+                            <Phone size={14} className="text-gray-400" />
+                            {tenant.phone}
+                          </div>
+                          {tenant.email && <div className="text-xs text-gray-500 flex items-center gap-2"><Mail size={13} className="text-gray-400" />{tenant.email}</div>}
                         </div>
                       </td>
                       <td className="px-8 py-6">
@@ -147,13 +177,25 @@ const Tenants = () => {
                         <div className="text-gray-900 font-bold">₹{parseFloat(tenant.rentAmount).toLocaleString()}</div>
                       </td>
                       <td className="px-8 py-6">
-                        <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold inline-flex items-center gap-1.5 border border-emerald-100">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          Active
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 border ${tenant.userId ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-100'}`}>
+                          {tenant.userId ? <CheckCircle2 size={13} /> : <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>}
+                          {tenant.userId ? 'Portal active' : 'Invite pending'}
                         </span>
                       </td>
                       <td className="px-8 py-6 text-right">
                         <div className="flex justify-end gap-2">
+                          {!tenant.userId && tenant.email && (
+                            <button
+                              type="button"
+                              onClick={() => handleInvite(tenant)}
+                              disabled={inviteLoading === tenant.id}
+                              className="p-2.5 text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all disabled:opacity-50"
+                              title={`Send portal invitation to ${tenant.email}`}
+                              aria-label={`Send portal invitation to ${tenant.name}`}
+                            >
+                              {inviteLoading === tenant.id ? <Loader2 size={18} className="animate-spin" /> : <Mail size={18} />}
+                            </button>
+                          )}
                           <Link 
                             to={`/tenants/${tenant.id}`}
                             className="p-2.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"

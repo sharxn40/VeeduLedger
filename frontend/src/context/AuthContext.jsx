@@ -6,7 +6,9 @@ import {
   onAuthStateChanged,
   GoogleAuthProvider,
   signInWithPopup,
-  sendPasswordResetEmail 
+  sendPasswordResetEmail,
+  sendSignInLinkToEmail,
+  signInWithEmailLink
 } from 'firebase/auth';
 import { auth, db } from '../services/firebase';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
@@ -29,12 +31,49 @@ export const AuthProvider = ({ children }) => {
       role: role,
       createdAt: serverTimestamp()
     });
+    setUserData({ email: user.email, role });
 
     return userCredential;
   };
 
-  const login = (email, password) => {
-    return signInWithEmailAndPassword(auth, email, password);
+  const login = async (email, password) => {
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+    const userRef = doc(db, "users", user.uid);
+    const userDoc = await getDoc(userRef);
+
+    if (userDoc.exists()) {
+      setUserData(userDoc.data());
+    } else {
+      const profile = { email: user.email, role: 'owner', createdAt: serverTimestamp() };
+      await setDoc(userRef, profile);
+      setUserData({ email: user.email, role: 'owner' });
+    }
+    return userCredential;
+  };
+
+  const sendLoginLink = async (email) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const appUrl = (import.meta.env.VITE_APP_URL || window.location.origin).replace(/\/+$/, '');
+    await sendSignInLinkToEmail(auth, normalizedEmail, {
+      url: `${appUrl}/login`,
+      handleCodeInApp: true
+    });
+    window.localStorage.setItem('veeduledger.emailForSignIn', normalizedEmail);
+  };
+
+  const loginWithEmailLink = async (email, link) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const userCredential = await signInWithEmailLink(auth, normalizedEmail, link);
+    const userDoc = await getDoc(doc(db, "users", userCredential.user.uid));
+    if (!userDoc.exists()) {
+      await signOut(auth);
+      throw new Error('No portal profile is linked to this email. Ask your property manager for an invitation.');
+    }
+    const profile = userDoc.data();
+    setUserData(profile);
+    window.localStorage.removeItem('veeduledger.emailForSignIn');
+    return { userCredential, profile };
   };
 
   const logout = () => {
@@ -50,16 +89,19 @@ export const AuthProvider = ({ children }) => {
     const userDoc = await getDoc(doc(db, "users", user.uid));
     
     if (!userDoc.exists()) {
-      await setDoc(doc(db, "users", user.uid), {
+      const profile = {
         email: user.email,
         role: 'owner',
         createdAt: serverTimestamp(),
         lastLogin: serverTimestamp()
-      });
+      };
+      await setDoc(doc(db, "users", user.uid), profile);
+      setUserData({ email: user.email, role: profile.role });
     } else {
       await setDoc(doc(db, "users", user.uid), {
         lastLogin: serverTimestamp()
       }, { merge: true });
+      setUserData(userDoc.data());
     }
 
     return userCredential;
@@ -78,8 +120,7 @@ export const AuthProvider = ({ children }) => {
           if (userDoc.exists()) {
             setUserData(userDoc.data());
           } else {
-            // Default for new/missing profiles
-            setUserData({ role: 'owner' });
+            setUserData(null);
           }
         } else {
           setUserData(null);
@@ -100,6 +141,8 @@ export const AuthProvider = ({ children }) => {
     userData,
     signup,
     login,
+    sendLoginLink,
+    loginWithEmailLink,
     loginWithGoogle,
     resetPassword,
     logout,

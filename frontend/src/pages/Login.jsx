@@ -1,17 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Mail, Lock, LogIn, AlertCircle, Loader2, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Mail, Lock, LogIn, AlertCircle, Loader2, CheckCircle2, ArrowLeft, MailCheck } from 'lucide-react';
+import { isSignInWithEmailLink } from 'firebase/auth';
 import Modal from '../components/ui/Modal';
 import FormInput from '../components/ui/FormInput';
 import { useAuth } from '../context/AuthContext';
+import { auth } from '../services/firebase';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login, loginWithGoogle, resetPassword } = useAuth();
+  const { login, loginWithGoogle, resetPassword, sendLoginLink, loginWithEmailLink } = useAuth();
   const navigate = useNavigate();
+
+  const [emailLinkPage] = useState(() => isSignInWithEmailLink(auth, window.location.href));
+  const [emailLinkEmail, setEmailLinkEmail] = useState('');
+  const [emailLinkLoading, setEmailLinkLoading] = useState(false);
+  const [emailLinkError, setEmailLinkError] = useState('');
+  const [isEmailLinkModalOpen, setIsEmailLinkModalOpen] = useState(false);
+  const [emailLinkSending, setEmailLinkSending] = useState(false);
+  const [emailLinkSent, setEmailLinkSent] = useState(false);
+  const [emailLinkSendError, setEmailLinkSendError] = useState('');
+  const autoCompleteStarted = useRef(false);
 
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
@@ -66,6 +78,81 @@ const Login = () => {
     }
   };
 
+  const completeEmailLink = async (address) => {
+    setEmailLinkLoading(true);
+    setEmailLinkError('');
+    try {
+      const { profile } = await loginWithEmailLink(address, window.location.href);
+      navigate(profile.role === 'tenant' ? '/tenant' : profile.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
+    } catch (err) {
+      console.error('Email-link sign-in failed:', err);
+      const messages = {
+        'auth/expired-action-code': 'This sign-in link has expired. Request a new one.',
+        'auth/invalid-action-code': 'This sign-in link is invalid or already used. Request a new one.',
+        'auth/invalid-email': 'Enter the email address that received the sign-in link.'
+      };
+      setEmailLinkError(messages[err.code] || err.message || 'We could not sign you in. Request a new link and try again.');
+    } finally {
+      setEmailLinkLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!emailLinkPage || autoCompleteStarted.current) return;
+    const savedEmail = window.localStorage.getItem('veeduledger.emailForSignIn');
+    if (savedEmail) {
+      autoCompleteStarted.current = true;
+      setEmailLinkEmail(savedEmail);
+      completeEmailLink(savedEmail);
+    }
+  }, [emailLinkPage, loginWithEmailLink]);
+
+  const handleSendLoginLink = async (event) => {
+    event.preventDefault();
+    setEmailLinkSending(true);
+    setEmailLinkSendError('');
+    try {
+      await sendLoginLink(emailLinkEmail);
+      setEmailLinkSent(true);
+    } catch (err) {
+      console.error('Could not send sign-in link:', err);
+      setEmailLinkSendError('We could not send the sign-in link. Check Firebase email-link settings and try again.');
+    } finally {
+      setEmailLinkSending(false);
+    }
+  };
+
+  if (emailLinkPage) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <Link to="/login" className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-blue-600">
+            <ArrowLeft size={16} /> Back to sign in
+          </Link>
+          <section className="rounded-2xl border border-gray-100 bg-white p-8 shadow-xl shadow-blue-900/5">
+            <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><MailCheck size={24} /></div>
+            <h1 className="text-2xl font-black text-gray-900">Complete email sign-in</h1>
+            <p className="mt-2 text-sm text-gray-500">Confirm the email address that received this secure sign-in link.</p>
+            {emailLinkError && <div role="alert" className="mt-5 rounded-xl border border-red-100 bg-red-50 p-4 text-sm font-medium text-red-700">{emailLinkError}</div>}
+            {emailLinkLoading ? (
+              <div role="status" className="mt-6 flex items-center justify-center gap-3 py-4 text-sm font-semibold text-gray-600"><Loader2 className="animate-spin text-blue-600" size={20} /> Signing you in…</div>
+            ) : (
+              <form onSubmit={(event) => { event.preventDefault(); completeEmailLink(emailLinkEmail); }} className="mt-6 space-y-5">
+                <div>
+                  <label htmlFor="email-link-address" className="mb-2 block text-sm font-semibold text-gray-700">Email address</label>
+                  <input id="email-link-address" type="email" autoComplete="email" required value={emailLinkEmail} onChange={(event) => setEmailLinkEmail(event.target.value)} className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                </div>
+                <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 font-bold text-white hover:bg-blue-700">
+                  <LogIn size={18} /> Complete sign-in
+                </button>
+              </form>
+            )}
+          </section>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
@@ -96,7 +183,7 @@ const Login = () => {
           <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">Welcome Back</h2>
           
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 text-red-600 text-sm animate-shake">
+            <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 text-red-600 text-sm animate-shake">
               <AlertCircle size={18} className="shrink-0 mt-0.5" />
               <p>{error}</p>
             </div>
@@ -104,11 +191,13 @@ const Login = () => {
 
           <form onSubmit={handleLogin} className="space-y-5">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Email Address</label>
+                <label htmlFor="login-email" className="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Email Address</label>
               <div className="relative group">
                 <Mail className="absolute left-3 top-3.5 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={18} />
                 <input 
                   type="email" 
+                  id="login-email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
@@ -119,11 +208,13 @@ const Login = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Password</label>
+                <label htmlFor="login-password" className="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Password</label>
               <div className="relative group">
                 <Lock className="absolute left-3 top-3.5 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={18} />
                 <input 
                   type="password" 
+                  id="login-password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -140,6 +231,18 @@ const Login = () => {
                   Forgot Password?
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmailLinkEmail(email);
+                  setEmailLinkSent(false);
+                  setEmailLinkSendError('');
+                  setIsEmailLinkModalOpen(true);
+                }}
+                className="mt-2 text-xs font-semibold text-gray-500 hover:text-blue-600"
+              >
+                Sign in with an email link
+              </button>
             </div>
 
             <button 
@@ -244,6 +347,32 @@ const Login = () => {
             >
               Close
             </button>
+          )}
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={isEmailLinkModalOpen}
+        onClose={() => setIsEmailLinkModalOpen(false)}
+        title="Sign in with an email link"
+      >
+        <div className="space-y-5 py-3">
+          {emailLinkSent ? (
+            <div role="status" className="rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
+              Check your inbox for a secure sign-in link. You can open it on this device or enter the same email when signing in elsewhere.
+            </div>
+          ) : (
+            <>
+              <p className="text-sm text-gray-500">We’ll email you a secure sign-in link. Use the same address your property manager invited.</p>
+              {emailLinkSendError && <p role="alert" className="text-sm font-semibold text-red-600">{emailLinkSendError}</p>}
+              <form onSubmit={handleSendLoginLink} className="space-y-5">
+                <FormInput label="Email Address" type="email" icon={Mail} autoComplete="email" value={emailLinkEmail} onChange={(event) => setEmailLinkEmail(event.target.value)} required />
+                <button type="submit" disabled={emailLinkSending} className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 font-bold text-white hover:bg-blue-700 disabled:bg-blue-300">
+                  {emailLinkSending ? <Loader2 className="animate-spin" size={18} /> : <MailCheck size={18} />}
+                  {emailLinkSending ? 'Sending link…' : 'Send sign-in link'}
+                </button>
+              </form>
+            </>
           )}
         </div>
       </Modal>

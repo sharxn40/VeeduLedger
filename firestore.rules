@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function tenantPath(tenantId) {
+      return /databases/$(database)/documents/tenants/$(tenantId);
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(userPath(request.auth.uid))
+        && get(userPath(request.auth.uid)).data.role == 'admin';
+    }
+
+    function owns(ownerId) {
+      return signedIn() && (request.auth.uid == ownerId || isAdmin());
+    }
+
+    function verifiedTenantEmail(tenant) {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && tenant.email is string
+        && tenant.email.lower() == request.auth.token.email.lower();
+    }
+
+    function isLinkedTenant(tenantId) {
+      return signedIn()
+        && tenantId is string
+        && exists(userPath(request.auth.uid))
+        && get(userPath(request.auth.uid)).data.role == 'tenant'
+        && get(userPath(request.auth.uid)).data.tenantId == tenantId
+        && exists(tenantPath(tenantId))
+        && get(tenantPath(tenantId)).data.userId == request.auth.uid;
+    }
+
+    function validTenantClaim(tenantId) {
+      return exists(tenantPath(tenantId))
+        && verifiedTenantEmail(getAfter(tenantPath(tenantId)).data)
+        && getAfter(tenantPath(tenantId)).data.userId == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.email is string
+        && request.resource.data.email.lower() == request.auth.token.email.lower()
+        && (
+          request.resource.data.role == 'owner'
+          || (
+            request.resource.data.role == 'tenant'
+            && request.resource.data.tenantId is string
+            && validTenantClaim(request.resource.data.tenantId)
+          )
+        );
+
+      allow update: if (
+          signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.role == 'tenant'
+          && request.resource.data.tenantId is string
+          && request.resource.data.email is string
+          && request.resource.data.email.lower() == request.auth.token.email.lower()
+          && validTenantClaim(request.resource.data.tenantId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'tenantId', 'email', 'updatedAt'])
+        ) || (
+          signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.tenantId == resource.data.tenantId
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin', 'fcmTokens', 'notificationsEnabled'])
+        ) || (
+          isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'updatedAt'])
+        );
+
+      allow delete: if false;
+    }
+
+    match /tenants/{tenantId} {
+      allow read: if owns(resource.data.ownerId)
+        || (signedIn() && resource.data.userId == request.auth.uid)
+        || verifiedTenantEmail(resource.data);
+
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+
+      allow update: if (
+          signedIn()
+          && request.resource.data.ownerId == resource.data.ownerId
+          && owns(resource.data.ownerId)
+        ) || (
+          verifiedTenantEmail(resource.data)
+          && (!('userId' in resource.data) || resource.data.userId == null || resource.data.userId == request.auth.uid)
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['userId', 'portalLinkedAt'])
+          && getAfter(userPath(request.auth.uid)).data.role == 'tenant'
+          && getAfter(userPath(request.auth.uid)).data.tenantId == tenantId
+        );
+
+      allow delete: if owns(resource.data.ownerId);
+    }
+
+    match /buildings/{buildingId} {
+      allow read: if owns(resource.data.ownerId);
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if owns(resource.data.ownerId) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if owns(resource.data.ownerId);
+    }
+
+    match /units/{unitId} {
+      allow read: if owns(resource.data.ownerId);
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if owns(resource.data.ownerId) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if owns(resource.data.ownerId);
+    }
+
+    match /payments/{paymentId} {
+      allow read: if owns(resource.data.ownerId) || isLinkedTenant(resource.data.tenantId);
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if owns(resource.data.ownerId) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if owns(resource.data.ownerId);
+    }
+
+    match /bills/{billId} {
+      allow read: if owns(resource.data.ownerId) || isLinkedTenant(resource.data.tenantId);
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if owns(resource.data.ownerId) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if owns(resource.data.ownerId);
+    }
+
+    match /taxes/{taxId} {
+      allow read: if owns(resource.data.ownerId);
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if owns(resource.data.ownerId) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if owns(resource.data.ownerId);
+    }
+
+    match /settings/{ownerId} {
+      allow read, write: if owns(ownerId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

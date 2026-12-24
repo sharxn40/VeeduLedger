@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useNotification } from '../context/NotificationContext';
 import { useSettings } from '../context/SettingsContext';
 import { useBuildings } from '../hooks/useBuildings';
 import { unitService } from '../services/unitService';
 import { tenantService } from '../services/tenantService';
 import { 
   User, 
+  Mail,
   Phone, 
   Building2, 
   Home, 
@@ -16,18 +18,21 @@ import {
   ArrowLeft, 
   Loader2,
   CheckCircle2,
-  Circle
+  Circle,
+  ChevronDown
 } from 'lucide-react';
 import FormInput from '../components/ui/FormInput';
 
 const AddTenant = () => {
   const { currentUser } = useAuth();
+  const { notify } = useNotification();
   const { settings } = useSettings();
   const { buildings, loading: buildingsLoading } = useBuildings(currentUser.uid);
   
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
+    email: '',
     buildingId: '',
     unitIds: [], // Now an array
     rentAmount: '',
@@ -110,12 +115,25 @@ const AddTenant = () => {
       const selectedUnits = availableUnits.filter(u => formData.unitIds.includes(u.id));
       const unitNumbers = selectedUnits.map(u => u.unitNumber);
       
-      await tenantService.add({
+      const tenantId = await tenantService.add({
         ...formData,
+        email: formData.email.trim().toLowerCase(),
         buildingName: selectedBuilding?.name || 'Unknown',
         unitNumbers, // Array of numbers
         ownerId: currentUser.uid
       });
+      let inviteSent = false;
+      try {
+        await tenantService.sendInvite(tenantId);
+        inviteSent = true;
+      } catch (inviteError) {
+        console.error('Tenant invitation could not be sent:', inviteError);
+      }
+      if (inviteSent) {
+        notify('success', 'Tenant added. A secure sign-in link was sent by email.');
+      } else {
+        notify('error', 'Tenant added, but the invitation email could not be sent. You can retry from the tenant list.');
+      }
       navigate('/tenants');
     } catch (err) {
       setError('Failed to onboard tenant. Please try again.');
@@ -168,6 +186,18 @@ const AddTenant = () => {
               onChange={handleChange}
               icon={User}
               placeholder="e.g. Rahul Sharma"
+              required
+            />
+
+            <FormInput
+              label="Email for Portal Invite"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={formData.email}
+              onChange={handleChange}
+              icon={Mail}
+              placeholder="tenant@example.com"
               required
             />
 

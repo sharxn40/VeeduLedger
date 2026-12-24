@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { db } from '../services/firebase';
-import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
+import { Link } from 'react-router-dom';
+import { paymentService } from '../services/paymentService';
+import { billService } from '../services/billService';
 import { motion } from 'framer-motion';
 import { 
   CreditCard, 
@@ -15,8 +16,9 @@ import {
 } from 'lucide-react';
 
 const TenantDashboard = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, userData } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [dashboardData, setDashboardData] = useState({
     nextRent: null,
     recentPayments: [],
@@ -25,35 +27,33 @@ const TenantDashboard = () => {
 
   useEffect(() => {
     const fetchTenantData = async () => {
-      if (!currentUser) return;
+      if (!currentUser || !userData?.tenantId) {
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
       try {
-        // In a real app, we would fetch the tenant document linked to this user
-        // and then fetch related payments and bills.
-        // For this demo, we'll try to find payments linked to the email or uid
-        const paymentsRef = collection(db, "payments");
-        const q = query(
-          paymentsRef, 
-          where("tenantId", "==", currentUser.uid),
-          orderBy("createdAt", "desc"),
-          limit(5)
-        );
-        const snapshot = await getDocs(q);
-        const payments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setLoadError(false);
+        const [payments, bills] = await Promise.all([
+          paymentService.getForTenant(userData.tenantId),
+          billService.getForTenant(userData.tenantId)
+        ]);
 
         setDashboardData({
           nextRent: payments.find(p => p.status === 'pending') || null,
-          recentPayments: payments.filter(p => p.status === 'paid'),
-          activeBills: [] // Fetch from bills collection if needed
+          recentPayments: payments.filter(p => p.status === 'paid').slice(0, 5),
+          activeBills: bills.filter(bill => bill.status === 'pending')
         });
       } catch (err) {
         console.error("Error fetching tenant dashboard data:", err);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
     };
 
     fetchTenantData();
-  }, [currentUser]);
+  }, [currentUser, userData?.tenantId]);
 
   if (loading) {
     return (
@@ -69,6 +69,17 @@ const TenantDashboard = () => {
         <h1 className="text-3xl font-black text-slate-900 tracking-tight">Welcome Home</h1>
         <p className="text-slate-500 mt-1 font-medium">Everything you need for your stay.</p>
       </header>
+
+      {!userData?.tenantId ? (
+        <section role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
+          <h2 className="font-bold">Your portal invitation is not linked yet</h2>
+          <p className="mt-1 text-sm">Ask your property manager to resend the invitation to the email address you used to sign in.</p>
+        </section>
+      ) : loadError ? (
+        <section role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">
+          We couldn’t load your rent and bill details. Refresh the page or try again shortly.
+        </section>
+      ) : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
@@ -98,9 +109,9 @@ const TenantDashboard = () => {
                     <span className="text-2xl font-bold text-slate-400">₹</span>
                     {dashboardData.nextRent.amount?.toLocaleString()}
                   </div>
-                  <button className="mt-8 px-8 py-3 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20 active:scale-95">
-                    Pay Now
-                  </button>
+                  <Link to="/tenant/payments" className="mt-8 inline-flex px-8 py-3 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20 active:scale-95">
+                    View payment details
+                  </Link>
                 </div>
               ) : (
                 <div>
@@ -108,9 +119,9 @@ const TenantDashboard = () => {
                     <div className="p-2 bg-emerald-50 rounded-full">
                       <Clock size={24} />
                     </div>
-                    <h3 className="text-xl font-bold">All Rent Paid!</h3>
+                    <h3 className="text-xl font-bold">{userData?.tenantId ? 'All Rent Paid!' : 'No rent schedule yet'}</h3>
                   </div>
-                  <p className="text-slate-500 font-medium">You are currently all caught up on your rent payments. Have a great day!</p>
+                  <p className="text-slate-500 font-medium">{userData?.tenantId ? 'You are currently all caught up on your rent payments. Have a great day!' : 'Your property manager has not linked a rent schedule to this portal yet.'}</p>
                 </div>
               )}
             </div>
@@ -179,21 +190,35 @@ const TenantDashboard = () => {
                 </div>
               </div>
             </div>
-            <button className="w-full mt-8 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl font-bold text-sm transition-all border border-white/10">
-              Go to Support
-            </button>
           </div>
 
           {/* Active Bills */}
           <div className="space-y-4">
             <h3 className="text-lg font-bold text-slate-900">Utility Bills</h3>
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
-              <div className="flex flex-col items-center justify-center text-center py-4">
-                <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3">
-                  <FileText className="text-slate-300" size={24} />
+              {dashboardData.activeBills.length > 0 ? (
+                <div className="space-y-3">
+                  {dashboardData.activeBills.slice(0, 3).map(bill => (
+                    <div key={bill.id} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
+                      <div>
+                        <p className="text-sm font-bold capitalize text-slate-900">{bill.type || 'Utility'} bill</p>
+                        <p className="text-xs text-slate-500">Due {bill.dueDate || 'date not set'}</p>
+                      </div>
+                      <p className="shrink-0 font-black text-slate-900">₹{Number(bill.amount || 0).toLocaleString()}</p>
+                    </div>
+                  ))}
+                  <Link to="/tenant/bills" className="inline-flex items-center gap-1 text-sm font-bold text-blue-600 hover:text-blue-700">
+                    View all bills <ChevronRight size={16} />
+                  </Link>
                 </div>
-                <p className="text-sm text-slate-500 font-medium">No pending utility bills.</p>
-              </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center text-center py-4">
+                  <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3">
+                    <FileText className="text-slate-300" size={24} />
+                  </div>
+                  <p className="text-sm text-slate-500 font-medium">No pending utility bills.</p>
+                </div>
+              )}
             </div>
           </div>
 

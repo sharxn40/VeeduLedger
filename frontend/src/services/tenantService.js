@@ -6,16 +6,18 @@ import {
   where, 
   writeBatch,
   doc, 
-  serverTimestamp 
+  serverTimestamp,
+  runTransaction
 } from "firebase/firestore";
-import { db } from "./firebase";
+import { sendSignInLinkToEmail } from "firebase/auth";
+import { auth, db } from "./firebase";
 
 const COLLECTION_NAME = "tenants";
 
 export const tenantService = {
   async add(data) {
-    if (!data.unitIds || data.unitIds.length === 0 || !data.ownerId) {
-      throw new Error("Missing unitIds or ownerId");
+    if (!data.unitIds || data.unitIds.length === 0 || !data.ownerId || !data.email?.trim()) {
+      throw new Error("A tenant email, owner, and at least one unit are required");
     }
     
     const batch = writeBatch(db);
@@ -62,6 +64,61 @@ export const tenantService = {
     const docRef = doc(db, COLLECTION_NAME, id);
     const snapshot = await getDoc(docRef);
     return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
+  },
+
+  async sendInvite(id) {
+    if (!id) throw new Error("Missing tenant ID");
+    const tenantSnapshot = await getDoc(doc(db, COLLECTION_NAME, id));
+    if (!tenantSnapshot.exists()) throw new Error("Tenant record not found");
+
+    const tenant = tenantSnapshot.data();
+    const email = tenant.email?.trim().toLowerCase();
+    if (!email) throw new Error("Add an email address before sending an invitation");
+
+    const appUrl = (import.meta.env.VITE_APP_URL || window.location.origin).replace(/\/+$/, '');
+    await sendSignInLinkToEmail(auth, email, {
+      url: `${appUrl}/accept-invite?tenantId=${encodeURIComponent(id)}`,
+      handleCodeInApp: true
+    });
+    return email;
+  },
+
+  async acceptInvite(id, user) {
+    if (!id || !user?.uid || !user.email) throw new Error("Invitation details are incomplete");
+    if (!user.emailVerified) throw new Error("Verify the invited email address first");
+
+    const tenantRef = doc(db, COLLECTION_NAME, id);
+    const userRef = doc(db, "users", user.uid);
+    const email = user.email.trim().toLowerCase();
+
+    await runTransaction(db, async (transaction) => {
+      const tenantSnapshot = await transaction.get(tenantRef);
+      const userSnapshot = await transaction.get(userRef);
+      if (!tenantSnapshot.exists()) throw new Error("This invitation is no longer available");
+
+      const tenant = tenantSnapshot.data();
+      if (tenant.email?.trim().toLowerCase() !== email) {
+        throw new Error("This invitation was sent to a different email address");
+      }
+      if (tenant.userId && tenant.userId !== user.uid) {
+        throw new Error("This invitation has already been accepted");
+      }
+      if (userSnapshot.data()?.role === "admin") {
+        throw new Error("Sign in with a separate tenant account to accept this invitation");
+      }
+
+      transaction.set(userRef, {
+        email,
+        role: "tenant",
+        tenantId: id,
+        updatedAt: serverTimestamp(),
+        ...(userSnapshot.exists() ? {} : { createdAt: serverTimestamp() })
+      }, { merge: true });
+      transaction.update(tenantRef, {
+        userId: user.uid,
+        portalLinkedAt: serverTimestamp()
+      });
+    });
   },
 
   async delete(id, unitIds) {

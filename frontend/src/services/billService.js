@@ -52,6 +52,15 @@ export const billService = {
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
   },
 
+  async getForTenant(tenantId) {
+    if (!tenantId) return [];
+    const q = query(collection(db, COLLECTION_NAME), where("tenantId", "==", tenantId));
+    const snapshot = await getDocs(q);
+    return snapshot.docs
+      .map(doc => ({ id: doc.id, ...doc.data() }))
+      .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+  },
+
   async markAsPaid(id, referenceId, receiptUrl, amount) {
     const billRef = doc(db, COLLECTION_NAME, id);
     await updateDoc(billRef, {

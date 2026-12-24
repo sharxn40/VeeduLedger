@@ -113,6 +113,15 @@ export const paymentService = {
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
   },
 
+  async getForTenant(tenantId) {
+    if (!tenantId) return [];
+    const q = query(collection(db, COLLECTION_NAME), where("tenantId", "==", tenantId));
+    const snapshot = await getDocs(q);
+    return snapshot.docs
+      .map(doc => ({ id: doc.id, ...doc.data() }))
+      .sort((a, b) => (b.month || '').localeCompare(a.month || ''));
+  },
+
   async markAsPaid(id) {
     if (!id) return;
     const paymentRef = doc(db, COLLECTION_NAME, id);

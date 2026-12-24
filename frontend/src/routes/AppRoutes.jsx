@@ -30,6 +30,9 @@ import UserManagement from '../pages/admin/UserManagement';
 import GlobalManagement from '../pages/admin/GlobalManagement';
 
 import TenantDashboard from '../pages/TenantDashboard';
+import AcceptTenantInvite from '../pages/AcceptTenantInvite';
+import TenantPayments from '../pages/TenantPayments';
+import TenantBills from '../pages/TenantBills';
 
 const AppRoutes = () => {
   const location = useLocation();
@@ -49,6 +52,7 @@ const AppRoutes = () => {
         <Route path="/" element={<PageTransition><Landing /></PageTransition>} />
         <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
         <Route path="/signup" element={<PageTransition><Signup /></PageTransition>} />
+        <Route path="/accept-invite" element={<PageTransition><AcceptTenantInvite /></PageTransition>} />
 
         {/* OWNER ROUTES */}
         <Route element={<ProtectedRoute allowedRoles={['owner', 'admin']} />}>
@@ -83,8 +87,8 @@ const AppRoutes = () => {
         <Route element={<ProtectedRoute allowedRoles={['tenant']} />}>
           <Route element={<Layout />}>
             <Route path="/tenant" element={<PageTransition><TenantDashboard /></PageTransition>} />
-            <Route path="/tenant/payments" element={<PageTransition><Payments isTenantView={true} /></PageTransition>} />
-            <Route path="/tenant/bills" element={<PageTransition><Bills isTenantView={true} /></PageTransition>} />
+            <Route path="/tenant/payments" element={<PageTransition><TenantPayments /></PageTransition>} />
+            <Route path="/tenant/bills" element={<PageTransition><TenantBills /></PageTransition>} />
             <Route path="/tenant/settings" element={<PageTransition><Settings /></PageTransition>} />
           </Route>
         </Route>

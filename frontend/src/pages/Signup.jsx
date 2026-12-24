@@ -35,7 +35,13 @@ const Signup = () => {
       navigate('/dashboard');
     } catch (err) {
       console.error(err);
-      setError(err.message || 'Failed to create an account. Please try again.');
+      const messages = {
+        'auth/email-already-in-use': 'An account with this email already exists. Try signing in.',
+        'auth/invalid-email': 'Enter a valid email address.',
+        'auth/weak-password': 'Choose a password with at least 6 characters.',
+        'auth/network-request-failed': 'We could not connect. Check your internet connection and try again.'
+      };
+      setError(messages[err.code] || 'We could not create your account. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -66,7 +72,7 @@ const Signup = () => {
           <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">Join VeeduLedger</h2>
 
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 text-red-600 text-sm animate-shake">
+            <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 text-red-600 text-sm animate-shake">
               <AlertCircle size={18} className="shrink-0 mt-0.5" />
               <p>{error}</p>
             </div>
@@ -74,11 +80,13 @@ const Signup = () => {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Email Address</label>
+                <label htmlFor="signup-email" className="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Email Address</label>
               <div className="relative group">
                 <Mail className="absolute left-3 top-3.5 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={18} />
                 <input 
                   type="email" 
+                  id="signup-email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
@@ -89,11 +97,14 @@ const Signup = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Password</label>
+                <label htmlFor="signup-password" className="block text-sm font-semibold text-gray-700 mb-1.5 ml-1">Password</label>
               <div className="relative group">
                 <Lock className="absolute left-3 top-3.5 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={18} />
                 <input 
                   type="password" 
+                  id="signup-password"
+                  autoComplete="new-password"
+                  minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
