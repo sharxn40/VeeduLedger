@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useBuildings } from '../hooks/useBuildings';
 import { unitService } from '../services/unitService';
-import { Building2, Hash, Layers, IndianRupee, ArrowLeft, Loader2, Zap, ChevronDown } from 'lucide-react';
+import { Building2, Hash, Layers, IndianRupee, ArrowLeft, Loader2, Zap, ChevronDown, Home } from 'lucide-react';
 import FormInput from '../components/ui/FormInput';
 
 const AddUnit = () => {
