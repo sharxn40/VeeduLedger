@@ -6,7 +6,7 @@ import { auth } from '../services/firebase';
 import { tenantService } from '../services/tenantService';
 
 const AcceptTenantInvite = () => {
-  const tenantId = new URLSearchParams(window.location.search).get('tenantId');
+  const tenantId = new URLSearchParams(window.location.search).get('inviteTenantId');
   const isValidLink = Boolean(tenantId) && isSignInWithEmailLink(auth, window.location.href);
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);

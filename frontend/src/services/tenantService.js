@@ -77,7 +77,7 @@ export const tenantService = {
 
     const appUrl = (import.meta.env.VITE_APP_URL || window.location.origin).replace(/\/+$/, '');
     await sendSignInLinkToEmail(auth, email, {
-      url: `${appUrl}/accept-invite?tenantId=${encodeURIComponent(id)}`,
+      url: `${appUrl}/accept-invite?inviteTenantId=${encodeURIComponent(id)}`,
       handleCodeInApp: true
     });
     return email;
