@@ -5,7 +5,7 @@ import BottomNav from './BottomNav';
 
 const Layout = () => {
   return (
-    <div className="flex min-h-screen bg-[#F9FAFB]">
+    <div className="flex min-h-screen bg-neutral-50">
       {/* Responsive Sidebar (Visible on desktop only) */}
       <div className="hidden md:block">
         <Sidebar />

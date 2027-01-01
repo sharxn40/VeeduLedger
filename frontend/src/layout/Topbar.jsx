@@ -51,24 +51,24 @@ const Topbar = () => {
   };
 
   return (
-    <header className="h-[64px] md:h-[70px] bg-white border-b border-gray-100 flex items-center justify-between px-4 md:px-8 sticky top-0 z-40 backdrop-blur-md bg-white/80">
+    <header className="sticky top-0 z-40 flex h-[64px] items-center justify-between border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md md:h-[70px] md:px-8">
       <div className="flex items-center gap-4">
         {/* Mobile Branding (Show small V on mobile topbar) */}
-        <div className="md:hidden w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-black text-sm shadow-lg shadow-blue-600/20 mr-2">
+        <div className="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-950 text-sm font-black text-white md:hidden">
           V
         </div>
         
-        <h2 className="text-lg md:text-2xl font-black text-gray-900 tracking-tight">{getPageTitle()}</h2>
+        <h2 className="text-lg font-black tracking-tight text-neutral-950 md:text-2xl">{getPageTitle()}</h2>
         
       </div>
 
       <div className="flex items-center gap-2 md:gap-4">
-        <div className="hidden sm:block h-8 w-px bg-gray-100 mx-1"></div>
+        <div className="mx-1 hidden h-8 w-px bg-neutral-200 sm:block"></div>
 
         <div className="flex items-center gap-2 md:gap-3">
           {/* User Profile */}
           <div className="flex items-center gap-2 px-1 py-1 md:px-2 md:py-1.5 rounded-xl">
-            <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-gray-800 flex items-center justify-center text-white font-black text-sm shadow-sm border-2 border-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-neutral-800 text-sm font-black text-white shadow-sm md:h-10 md:w-10">
               {currentUser?.photoURL ? (
                 <img src={currentUser.photoURL} alt="Avatar" className="w-full h-full rounded-full object-cover" />
               ) : (
@@ -76,11 +76,11 @@ const Topbar = () => {
               )}
             </div>
             <div className="hidden sm:flex flex-col items-start leading-tight">
-              <span className="text-sm font-black text-gray-900">
+              <span className="text-sm font-black text-neutral-950">
                 {currentUser?.displayName || currentUser?.email?.split('@')[0]}
               </span>
-              <span className="text-[10px] text-gray-400 font-black uppercase tracking-widest">
-                {userData?.role === 'admin' ? 'Administrator' : 'Manager'}
+              <span className="text-[10px] font-black uppercase tracking-widest text-neutral-500">
+                {userData?.role === 'admin' ? 'Administrator' : userData?.role === 'tenant' ? 'Tenant' : 'Manager'}
               </span>
             </div>
           </div>
@@ -95,7 +95,7 @@ const Topbar = () => {
                 console.error("Logout failed", err);
               }
             }}
-            className="p-2.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
+            className="rounded-xl p-2.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
             title="Logout"
           >
             <LogOut size={20} />

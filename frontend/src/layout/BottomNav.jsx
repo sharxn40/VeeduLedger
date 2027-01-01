@@ -63,7 +63,7 @@ const BottomNav = () => {
     <>
       {moreOpen && (
         <div
-          className="md:hidden fixed inset-0 z-[60] bg-slate-950/30"
+          className="fixed inset-0 z-[60] bg-neutral-950/30 md:hidden"
           onClick={closeMore}
         >
           <section
@@ -80,7 +80,7 @@ const BottomNav = () => {
                 type="button"
                 onClick={closeMore}
                 aria-label="Close navigation menu"
-                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                            className="rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
               >
                 <X size={18} />
               </button>
@@ -92,10 +92,10 @@ const BottomNav = () => {
                   to={path}
                   onClick={closeMore}
                   className={({ isActive }) =>
-                    `flex min-h-12 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                    `flex min-h-12 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 ${
                       isActive
-                        ? 'bg-blue-50 text-blue-700'
-                        : 'text-gray-700 hover:bg-gray-50'
+                        ? 'bg-neutral-950 text-white'
+                        : 'text-neutral-700 hover:bg-neutral-100'
                     }`
                   }
                 >
@@ -110,7 +110,7 @@ const BottomNav = () => {
 
       <nav
         aria-label="Primary navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-gray-100 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)]"
+        className="fixed bottom-0 left-0 right-0 z-50 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)] md:hidden"
       >
         <div className="grid grid-cols-5 px-1 pt-2">
           {primaryItems.map(({ name, path, icon: Icon, end }) => (
@@ -120,8 +120,8 @@ const BottomNav = () => {
               end={end}
               onClick={closeMore}
               className={({ isActive }) =>
-                `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${
-                  isActive ? 'text-blue-700' : 'text-gray-500 hover:text-gray-800'
+                `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-900 ${
+                  isActive ? 'text-neutral-950' : 'text-neutral-500 hover:text-neutral-900'
                 }`
               }
             >
@@ -140,8 +140,8 @@ const BottomNav = () => {
             onClick={() => setMoreOpen((open) => !open)}
             aria-haspopup="dialog"
             aria-expanded={moreOpen}
-            className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-gray-500 transition-colors hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${
-              moreIsActive || moreOpen ? 'text-blue-700' : ''
+            className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-neutral-500 transition-colors hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-900 ${
+              moreIsActive || moreOpen ? 'text-neutral-950' : ''
             }`}
           >
             <MoreHorizontal size={21} aria-hidden="true" />
