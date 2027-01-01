@@ -86,6 +86,10 @@ const Tenants = () => {
                         <Phone size={12} className="text-gray-400" />
                         {tenant.phone}
                       </p>
+                      <p className="text-xs text-gray-500 font-medium flex items-center gap-1 mt-0.5 break-all">
+                        <Mail size={12} className="text-gray-400 shrink-0" />
+                        {tenant.email || 'No invite email set'}
+                      </p>
                     </div>
                   </div>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${tenant.userId ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-100'}`}>
