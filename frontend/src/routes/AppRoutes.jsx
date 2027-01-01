@@ -1,4 +1,3 @@
-import React from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import Layout from '../layout/Layout';
@@ -19,7 +18,6 @@ import Bills from '../pages/Bills';
 import Taxes from '../pages/Taxes';
 import Settings from '../pages/Settings';
 import ProtectedRoute from '../components/ProtectedRoute';
-import AdminRoute from '../components/AdminRoute';
 import PageTransition from '../components/ui/PageTransition';
 import { useAuth } from '../context/AuthContext';
 
@@ -33,6 +31,7 @@ import TenantDashboard from '../pages/TenantDashboard';
 import AcceptTenantInvite from '../pages/AcceptTenantInvite';
 import TenantPayments from '../pages/TenantPayments';
 import TenantBills from '../pages/TenantBills';
+import TenantSettings from '../pages/TenantSettings';
 
 const AppRoutes = () => {
   const location = useLocation();
@@ -89,7 +88,7 @@ const AppRoutes = () => {
             <Route path="/tenant" element={<PageTransition><TenantDashboard /></PageTransition>} />
             <Route path="/tenant/payments" element={<PageTransition><TenantPayments /></PageTransition>} />
             <Route path="/tenant/bills" element={<PageTransition><TenantBills /></PageTransition>} />
-            <Route path="/tenant/settings" element={<PageTransition><Settings /></PageTransition>} />
+            <Route path="/tenant/settings" element={<PageTransition><TenantSettings /></PageTransition>} />
           </Route>
         </Route>
 

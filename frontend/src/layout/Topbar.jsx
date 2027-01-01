@@ -1,4 +1,3 @@
-import React from 'react';
 import { LogOut } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -15,6 +14,15 @@ const Topbar = () => {
     const subPath = segments[2];
     
     if (!path) return 'Dashboard';
+
+    if (path === 'tenant') {
+      const tenantMap = {
+        'payments': 'Rent & Payments',
+        'bills': 'Utility Bills',
+        'settings': 'Account Settings'
+      };
+      return tenantMap[subPath] || 'Tenant Portal';
+    }
     
     if (path === 'admin') {
       if (!subPath) return 'Admin Overview';
