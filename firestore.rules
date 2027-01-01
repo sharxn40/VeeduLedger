@@ -76,7 +76,7 @@ service cloud.firestore {
           signedIn()
           && request.auth.uid == uid
           && request.resource.data.role == resource.data.role
-          && request.resource.data.tenantId == resource.data.tenantId
+          && request.resource.data.get('tenantId', null) == resource.data.get('tenantId', null)
           && request.resource.data.email == resource.data.email
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin', 'fcmTokens', 'notificationsEnabled'])
         ) || (
