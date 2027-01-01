@@ -27,7 +27,7 @@ const Dashboard = () => {
   const monthLabel = new Date().toLocaleString('en', { month: 'long', year: 'numeric' });
 
   if (loading) {
-    return <div role="status" className="flex justify-center py-20"><Loader2 className="animate-spin text-blue-700" size={36} /></div>;
+    return <div role="status" className="flex justify-center py-20"><Loader2 className="animate-spin text-neutral-800" size={36} /></div>;
   }
 
   const figures = [
@@ -50,21 +50,21 @@ const Dashboard = () => {
       detail: `${currencySymbol}${stats.pendingMTD.toLocaleString()} is still pending this month.`,
       count: `${currencySymbol}${stats.pendingMTD.toLocaleString()}`,
       path: '/payments',
-      tone: 'amber'
+      icon: CircleDollarSign
     },
     stats.unpaidBillsCount > 0 && {
       title: 'Unpaid utility bills',
       detail: `${stats.unpaidBillsCount} ${stats.unpaidBillsCount === 1 ? 'bill needs' : 'bills need'} attention.`,
       count: stats.unpaidBillsCount,
       path: '/bills',
-      tone: 'rose'
+      icon: AlertCircle
     },
     stats.vacantUnits > 0 && {
       title: 'Vacant units',
       detail: `${stats.vacantUnits} ${stats.vacantUnits === 1 ? 'unit is' : 'units are'} available to rent.`,
       count: stats.vacantUnits,
       path: '/units',
-      tone: 'blue'
+      icon: Home
     }
   ].filter(Boolean);
 
@@ -77,60 +77,60 @@ const Dashboard = () => {
 
   return (
     <main className="mx-auto max-w-7xl space-y-7 pb-24 md:pb-8">
-      <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 border-b border-neutral-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Portfolio overview</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-600">A clear view of your properties, rent, and open work.</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-neutral-500">Portfolio overview</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-neutral-950">Dashboard</h1>
+          <p className="mt-1 text-sm text-neutral-600">A clear view of your properties, rent, and open work.</p>
         </div>
-        <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
-          <CalendarDays size={17} className="text-slate-500" />
+        <div className="flex items-center gap-2 text-sm font-medium text-neutral-600">
+          <CalendarDays size={17} className="text-neutral-500" />
           <span>{monthLabel}</span>
         </div>
       </header>
 
-      <section aria-label="Monthly rent summary" className="grid overflow-hidden rounded-2xl bg-[#172b3b] text-white shadow-sm md:grid-cols-[1.2fr_1fr_1fr]">
+      <section aria-label="Monthly rent summary" className="grid overflow-hidden rounded-2xl bg-neutral-950 text-white shadow-sm md:grid-cols-[1.2fr_1fr_1fr]">
         <div className="p-6 md:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">Rent received this month</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">Rent received this month</p>
           <p className="mt-2 text-3xl font-semibold tracking-tight">{currencySymbol}{stats.revenueMTD.toLocaleString()}</p>
-          <p className="mt-2 text-sm text-slate-300">Recorded payments for {monthLabel}</p>
+          <p className="mt-2 text-sm text-neutral-400">Recorded payments for {monthLabel}</p>
         </div>
         <div className="border-t border-white/10 p-6 md:border-l md:border-t-0 md:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">Still to collect</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">Still to collect</p>
           <p className="mt-2 text-2xl font-semibold tracking-tight">{currencySymbol}{stats.pendingMTD.toLocaleString()}</p>
-          <Link to="/payments" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-blue-200">
+          <Link to="/payments" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-neutral-300">
             Review rent <ArrowRight size={15} />
           </Link>
         </div>
         <div className="border-t border-white/10 p-6 md:border-l md:border-t-0 md:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">Occupancy</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">Occupancy</p>
           <div className="mt-2 flex items-baseline gap-2">
             <p className="text-2xl font-semibold tracking-tight">{stats.occupancyRate}%</p>
-            <p className="text-sm text-slate-300">{stats.totalUnits - stats.vacantUnits} of {stats.totalUnits} units</p>
+            <p className="text-sm text-neutral-400">{stats.totalUnits - stats.vacantUnits} of {stats.totalUnits} units</p>
           </div>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/15" aria-label={`${stats.occupancyRate}% occupancy`}>
-            <div className="h-full rounded-full bg-[#a9c8b6]" style={{ width: `${stats.occupancyRate}%` }} />
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/15" role="img" aria-label={`${stats.occupancyRate}% occupancy`}>
+            <div className="h-full rounded-full bg-white" style={{ width: `${stats.occupancyRate}%` }} />
           </div>
         </div>
       </section>
 
-      <section aria-label="Portfolio figures" className="grid grid-cols-2 border-y border-slate-200 md:grid-cols-4">
+      <section aria-label="Portfolio figures" className="grid grid-cols-2 border-y border-neutral-200 md:grid-cols-4">
         {figures.map(({ label, value, detail, icon: Icon }, index) => (
-          <div key={label} className={`flex min-h-28 items-start gap-3 px-3 py-5 sm:px-5 ${index > 0 ? 'border-l border-slate-200' : ''}`}>
-            <Icon size={18} className="mt-0.5 shrink-0 text-slate-500" />
+          <div key={label} className={`flex min-h-28 items-start gap-3 px-3 py-5 sm:px-5 ${index > 0 ? 'border-l border-neutral-200' : ''}`}>
+            <Icon size={18} className="mt-0.5 shrink-0 text-neutral-500" />
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-              <p className="mt-1 text-xl font-semibold text-slate-950">{value}</p>
-              <p className="mt-0.5 truncate text-xs text-slate-500">{detail}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">{label}</p>
+              <p className="mt-1 text-xl font-semibold text-neutral-950">{value}</p>
+              <p className="mt-0.5 truncate text-xs text-neutral-500">{detail}</p>
             </div>
           </div>
         ))}
       </section>
 
-      <section aria-label="Quick actions" className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-5">
-        <span className="mr-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Shortcuts</span>
+      <section aria-label="Quick actions" className="flex flex-wrap items-center gap-2 border-b border-neutral-200 pb-5">
+        <span className="mr-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">Shortcuts</span>
         {actions.map(({ label, path, icon: Icon }, index) => (
-          <Link key={label} to={path} className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${index === 0 ? 'bg-blue-700 text-white hover:bg-blue-800' : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'}`}>
+          <Link key={label} to={path} className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${index === 0 ? 'bg-neutral-950 text-white hover:bg-neutral-700' : 'border border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50'}`}>
             {index === 0 ? <Plus size={16} /> : <Icon size={16} />}
             {label}
           </Link>
@@ -140,28 +140,28 @@ const Dashboard = () => {
       <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
         <section aria-labelledby="attention-title">
           <div className="mb-3 flex items-center justify-between">
-            <h2 id="attention-title" className="text-lg font-semibold text-slate-950">Needs attention</h2>
-            {attentionItems.length > 0 && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{attentionItems.length}</span>}
+            <h2 id="attention-title" className="text-lg font-semibold text-neutral-950">Needs attention</h2>
+            {attentionItems.length > 0 && <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-600">{attentionItems.length}</span>}
           </div>
           {attentionItems.length ? (
-            <div className="divide-y divide-slate-200 border-y border-slate-200">
-              {attentionItems.map((item) => (
-                <button key={item.title} type="button" onClick={() => navigate(item.path)} className="flex w-full items-center gap-3 py-4 text-left hover:bg-slate-50">
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.tone === 'amber' ? 'bg-amber-50 text-amber-700' : item.tone === 'rose' ? 'bg-rose-50 text-rose-700' : 'bg-blue-50 text-blue-700'}`}>
-                    {item.tone === 'amber' ? <CircleDollarSign size={18} /> : item.tone === 'rose' ? <AlertCircle size={18} /> : <Home size={18} />}
+            <div className="divide-y divide-neutral-200 border-y border-neutral-200">
+              {attentionItems.map(({ icon: Icon, ...item }) => (
+                <button key={item.title} type="button" onClick={() => navigate(item.path)} className="flex w-full items-center gap-3 py-4 text-left hover:bg-neutral-50">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-800">
+                    <Icon size={18} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-slate-900">{item.title}</span>
-                    <span className="mt-0.5 block text-sm text-slate-600">{item.detail}</span>
+                    <span className="block text-sm font-semibold text-neutral-900">{item.title}</span>
+                    <span className="mt-0.5 block text-sm text-neutral-600">{item.detail}</span>
                   </span>
-                  <span className="text-sm font-semibold text-slate-800">{item.count}</span>
-                  <ArrowRight size={16} className="shrink-0 text-slate-400" />
+                  <span className="text-sm font-semibold text-neutral-800">{item.count}</span>
+                  <ArrowRight size={16} className="shrink-0 text-neutral-400" />
                 </button>
               ))}
             </div>
           ) : (
-            <div className="flex items-center gap-3 border-y border-slate-200 py-5 text-slate-700">
-              <CheckCircle2 size={19} className="text-emerald-700" />
+            <div className="flex items-center gap-3 border-y border-neutral-200 py-5 text-neutral-700">
+              <CheckCircle2 size={19} className="text-neutral-700" />
               <p className="text-sm font-medium">You’re all caught up. Nothing needs attention right now.</p>
             </div>
           )}
@@ -169,27 +169,27 @@ const Dashboard = () => {
 
         <section aria-labelledby="activity-title">
           <div className="mb-3 flex items-center justify-between">
-            <h2 id="activity-title" className="text-lg font-semibold text-slate-950">Recent activity</h2>
-            <Clock3 size={17} className="text-slate-500" />
+            <h2 id="activity-title" className="text-lg font-semibold text-neutral-950">Recent activity</h2>
+            <Clock3 size={17} className="text-neutral-500" />
           </div>
           {stats.recentActivities?.length ? (
-            <div className="divide-y divide-slate-200 border-y border-slate-200">
+            <div className="divide-y divide-neutral-200 border-y border-neutral-200">
               {stats.recentActivities.map((activity, index) => {
                 const Icon = activityIcon(activity.type);
                 return (
                   <div key={activity.id || index} className="flex items-center gap-3 py-3.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><Icon size={17} /></span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700"><Icon size={17} /></span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-900">{activity.desc}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">{activity.date ? new Date(activity.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recently'}</p>
+                      <p className="truncate text-sm font-medium text-neutral-900">{activity.desc}</p>
+                      <p className="mt-0.5 text-xs text-neutral-500">{activity.date ? new Date(activity.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recently'}</p>
                     </div>
                   </div>
                 );
               })}
             </div>
           ) : (
-            <div className="flex items-center gap-3 border-y border-slate-200 py-5 text-slate-600">
-              <Activity size={18} className="text-slate-400" />
+            <div className="flex items-center gap-3 border-y border-neutral-200 py-5 text-neutral-600">
+              <Activity size={18} className="text-neutral-400" />
               <p className="text-sm">Activity will appear here as you manage the portfolio.</p>
             </div>
           )}
