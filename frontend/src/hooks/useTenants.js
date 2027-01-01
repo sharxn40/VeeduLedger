@@ -22,6 +22,8 @@ export const useTenants = (ownerId) => {
   }, [ownerId]);
 
   useEffect(() => {
+    // This callback starts an async read and updates the hook when it resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchTenants();
   }, [fetchTenants]);
 

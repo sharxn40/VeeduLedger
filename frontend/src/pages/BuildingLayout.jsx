@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useBuildings } from '../hooks/useBuildings';
@@ -7,8 +7,6 @@ import {
   Building2, 
   Loader2, 
   Info, 
-  User, 
-  Phone, 
   IndianRupee, 
   CheckCircle2, 
   Clock,
@@ -18,6 +16,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import Modal from '../components/ui/Modal';
+import EmptyState from '../components/ui/EmptyState';
 
 const BuildingLayout = () => {
   const navigate = useNavigate();
@@ -28,7 +27,10 @@ const BuildingLayout = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
+    // Pick the first property when the asynchronous list first becomes available.
     if (buildings.length > 0 && !selectedBuildingId) {
+      // Use the first asynchronously loaded building as the initial selection.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedBuildingId(buildings[0].id);
     }
   }, [buildings, selectedBuildingId]);
@@ -144,6 +146,8 @@ const BuildingLayout = () => {
           <Loader2 className="animate-spin text-blue-600" size={32} />
           <p className="text-xs font-black text-gray-400 uppercase tracking-[0.2em]">Building Map...</p>
         </div>
+      ) : error ? (
+        <div role="alert" className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-700">{error}</div>
       ) : filteredLayout.length === 0 ? (
         <EmptyState 
           title="No Match Found"

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useAuth } from './AuthContext';
 import { settingsService, DEFAULT_SETTINGS } from '../services/settingsService';
 
@@ -9,7 +9,7 @@ export const SettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
 
-  const fetchSettings = async () => {
+  const fetchSettings = useCallback(async () => {
     if (currentUser) {
       setLoading(true);
       try {
@@ -24,11 +24,13 @@ export const SettingsProvider = ({ children }) => {
       setSettings(DEFAULT_SETTINGS);
       setLoading(false);
     }
-  };
+  }, [currentUser]);
 
   useEffect(() => {
+    // Fetching settings updates async loading/data state for this provider.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchSettings();
-  }, [currentUser]);
+  }, [fetchSettings]);
 
   const updateSettings = async (newData) => {
     if (currentUser) {
@@ -51,6 +53,8 @@ export const SettingsProvider = ({ children }) => {
   );
 };
 
+// Context hooks intentionally live beside their provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useSettings = () => {
   const context = useContext(SettingsContext);
   if (context === undefined) {

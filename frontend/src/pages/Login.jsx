@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, LogIn, AlertCircle, Loader2, CheckCircle2, ArrowLeft, MailCheck } from 'lucide-react';
 import { isSignInWithEmailLink } from 'firebase/auth';
@@ -16,7 +16,7 @@ const Login = () => {
   const navigate = useNavigate();
 
   const [emailLinkPage] = useState(() => isSignInWithEmailLink(auth, window.location.href));
-  const [emailLinkEmail, setEmailLinkEmail] = useState('');
+  const [emailLinkEmail, setEmailLinkEmail] = useState(() => window.localStorage.getItem('veeduledger.emailForSignIn') || '');
   const [emailLinkLoading, setEmailLinkLoading] = useState(false);
   const [emailLinkError, setEmailLinkError] = useState('');
   const [isEmailLinkModalOpen, setIsEmailLinkModalOpen] = useState(false);
@@ -78,7 +78,7 @@ const Login = () => {
     }
   };
 
-  const completeEmailLink = async (address) => {
+  const completeEmailLink = useCallback(async (address) => {
     setEmailLinkLoading(true);
     setEmailLinkError('');
     try {
@@ -95,17 +95,18 @@ const Login = () => {
     } finally {
       setEmailLinkLoading(false);
     }
-  };
+  }, [loginWithEmailLink, navigate]);
 
   useEffect(() => {
     if (!emailLinkPage || autoCompleteStarted.current) return;
     const savedEmail = window.localStorage.getItem('veeduledger.emailForSignIn');
     if (savedEmail) {
       autoCompleteStarted.current = true;
-      setEmailLinkEmail(savedEmail);
+      // Completing a persisted email-link sign-in starts an async auth request.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       completeEmailLink(savedEmail);
     }
-  }, [emailLinkPage, loginWithEmailLink]);
+  }, [emailLinkPage, completeEmailLink]);
 
   const handleSendLoginLink = async (event) => {
     event.preventDefault();

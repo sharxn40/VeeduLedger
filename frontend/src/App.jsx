@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SettingsProvider } from './context/SettingsContext';
@@ -9,7 +9,7 @@ import SplashScreen from './components/ui/SplashScreen';
 import useSwipeNavigation from './hooks/useSwipeNavigation';
 
 const AppContent = () => {
-  const { loading: authLoading, currentUser } = useAuth();
+  const { loading: authLoading } = useAuth();
   const [showSplash, setShowSplash] = useState(true);
 
   // Enable universal left-to-right swipe to go back

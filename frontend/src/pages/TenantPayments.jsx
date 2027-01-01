@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CreditCard, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';

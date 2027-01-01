@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { isSignInWithEmailLink, signInWithEmailLink, signOut } from 'firebase/auth';
 import { AlertCircle, ArrowLeft, Loader2, MailCheck } from 'lucide-react';

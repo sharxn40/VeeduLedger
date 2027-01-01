@@ -1,4 +1,3 @@
-import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTenant } from '../hooks/useTenants';
 import { useSettings } from '../context/SettingsContext';

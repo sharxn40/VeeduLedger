@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useNotification } from '../context/NotificationContext';
@@ -10,7 +10,6 @@ import {
   TrendingUp, 
   IndianRupee, 
   RefreshCcw,
-  CheckCircle2,
   AlertCircle
 } from 'lucide-react';
 import FormInput from '../components/ui/FormInput';
@@ -30,6 +29,8 @@ const Settings = () => {
 
   useEffect(() => {
     if (settings) {
+      // Settings load asynchronously and seed this editable form.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData({
         defaultRentIncrementPercentage: settings.defaultRentIncrementPercentage || 5,
         lateFeeAmount: settings.lateFeeAmount || 500,
@@ -49,7 +50,7 @@ const Settings = () => {
         lateFeeAmount: parseFloat(formData.lateFeeAmount)
       });
       notify('success', 'Settings updated successfully!');
-    } catch (err) {
+    } catch {
       notify('error', 'Failed to update settings.');
     } finally {
       setSaveLoading(false);

@@ -1,8 +1,6 @@
 import { 
   collection, 
   getDocs, 
-  query, 
-  where, 
   doc, 
   updateDoc,
   serverTimestamp 

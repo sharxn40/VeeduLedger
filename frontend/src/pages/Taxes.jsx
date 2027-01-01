@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useNotification } from '../context/NotificationContext';
@@ -9,24 +9,17 @@ import {
   Receipt, 
   PlusCircle, 
   Loader2, 
-  Filter, 
   Building2, 
-  CheckCircle2,
-  Clock,
   Landmark,
   ChevronDown,
   Search,
   ExternalLink,
   UploadCloud,
-  FileText,
   AlertTriangle,
-  Info,
   Trash2
 } from 'lucide-react';
 import Modal from '../components/ui/Modal';
-import FormInput from '../components/ui/FormInput';
 import StatusBadge from '../components/ui/StatusBadge';
-import EmptyState from '../components/ui/EmptyState';
 import ReceiptUploadModal from '../components/ui/ReceiptUploadModal';
 import PaymentHistory from '../components/tax/PaymentHistory';
 
@@ -98,7 +91,7 @@ const Taxes = () => {
       setIsAddModalOpen(false);
       setFormData({ buildingId: '', type: 'property tax' });
       refresh();
-    } catch (err) {
+    } catch {
       notify('error', "Failed to create task.");
     } finally {
       setFormLoading(false);
@@ -127,7 +120,7 @@ const Taxes = () => {
       await taxService.verify(id);
       notify('success', "Payment verified.");
       refresh();
-    } catch (err) {
+    } catch {
       notify('error', "Verification failed.");
     } finally {
       setActionLoading(null);
@@ -144,7 +137,7 @@ const Taxes = () => {
           await taxService.delete(id);
           notify('success', "Tax task removed.");
           refresh();
-        } catch (err) {
+        } catch {
           notify('error', "Failed to delete task.");
         } finally {
           setActionLoading(null);

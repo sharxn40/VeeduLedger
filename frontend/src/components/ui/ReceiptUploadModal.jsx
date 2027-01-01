@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
-  X, 
   Upload, 
   Hash, 
   CheckCircle2, 

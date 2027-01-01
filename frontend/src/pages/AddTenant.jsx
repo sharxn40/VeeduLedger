@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
@@ -11,7 +11,6 @@ import {
   Mail,
   Phone, 
   Building2, 
-  Home, 
   IndianRupee, 
   Calendar, 
   TrendingUp, 
@@ -48,10 +47,13 @@ const AddTenant = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // The first building arrives asynchronously; initialize the form once it is available.
     if (buildings.length > 0 && !formData.buildingId) {
+      // This form value depends on the asynchronously loaded building list.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData(prev => ({ ...prev, buildingId: buildings[0].id }));
     }
-  }, [buildings]);
+  }, [buildings, formData.buildingId]);
 
   useEffect(() => {
     const fetchAvailableUnits = async () => {
@@ -88,14 +90,9 @@ const AddTenant = () => {
         : [...prev.unitIds, unitId];
       
       // Automatically calculate combined rent if units are selected
-      let newRent = prev.rentAmount;
-      if (!isSelected) {
-        const unit = availableUnits.find(u => u.id === unitId);
-        newRent = (parseFloat(prev.rentAmount || 0) + unit.rentAmount).toString();
-      } else {
-        const unit = availableUnits.find(u => u.id === unitId);
-        newRent = (parseFloat(prev.rentAmount || 0) - unit.rentAmount).toString();
-      }
+      const unit = availableUnits.find(u => u.id === unitId);
+      const direction = isSelected ? -1 : 1;
+      const newRent = (parseFloat(prev.rentAmount || 0) + direction * unit.rentAmount).toString();
 
       return { ...prev, unitIds: newUnitIds, rentAmount: newRent };
     });
@@ -135,7 +132,7 @@ const AddTenant = () => {
         notify('error', 'Tenant added, but the invitation email could not be sent. You can retry from the tenant list.');
       }
       navigate('/tenants');
-    } catch (err) {
+    } catch {
       setError('Failed to onboard tenant. Please try again.');
     } finally {
       setSubmitLoading(false);

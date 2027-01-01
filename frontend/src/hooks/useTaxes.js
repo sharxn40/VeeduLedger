@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { taxService } from '../services/taxService';
 
-export const useTaxes = (ownerId, filters = {}) => {
+const EMPTY_FILTERS = {};
+
+export const useTaxes = (ownerId, filters = EMPTY_FILTERS) => {
   const [taxes, setTaxes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -19,9 +21,11 @@ export const useTaxes = (ownerId, filters = {}) => {
     } finally {
       setLoading(false);
     }
-  }, [ownerId, filters.buildingId, filters.status]);
+  }, [ownerId, filters]);
 
   useEffect(() => {
+    // This callback starts an async read and updates the hook when it resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchTaxes();
   }, [fetchTaxes]);
 

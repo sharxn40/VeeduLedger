@@ -1,12 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { adminService } from '../../services/adminService';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Building2, 
-  Layers, 
-  Users, 
   CreditCard, 
-  FileText,
   Search,
   Loader2,
   ChevronRight,
@@ -24,11 +21,7 @@ const GlobalManagement = ({ initialTab = 'buildings' }) => {
     { id: 'payments', name: 'Payments', icon: CreditCard },
   ];
 
-  useEffect(() => {
-    fetchData();
-  }, [activeTab]);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       let result = [];
@@ -43,7 +36,13 @@ const GlobalManagement = ({ initialTab = 'buildings' }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeTab]);
+
+  useEffect(() => {
+    // This callback performs the selected admin data read and updates state on completion.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchData();
+  }, [fetchData]);
 
   const filteredData = data.filter(item => {
     const search = searchTerm.toLowerCase();

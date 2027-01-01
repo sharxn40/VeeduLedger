@@ -27,6 +27,8 @@ export const usePayments = (ownerId, monthFilter = '', statusFilter = '') => {
   }, [ownerId, monthFilter, statusFilter]);
 
   useEffect(() => {
+    // This callback starts an async read and updates the hook when it resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchPayments();
   }, [fetchPayments]);
 

@@ -1,12 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { adminService } from '../../services/adminService';
-import { motion } from 'framer-motion';
 import { 
   Users, 
   Search, 
   Shield, 
   User, 
-  MoreVertical,
   Loader2,
   Mail,
   Calendar,
@@ -18,11 +16,7 @@ const UserManagement = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       const data = await adminService.getAllUsers();
       setUsers(data);
@@ -31,14 +25,20 @@ const UserManagement = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    // This callback performs an async user read and updates state on completion.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchUsers();
+  }, [fetchUsers]);
 
   const toggleRole = async (uid, currentRole) => {
     const newRole = currentRole === 'admin' ? 'user' : 'admin';
     try {
       await adminService.updateUserRole(uid, newRole);
       setUsers(users.map(u => u.id === uid ? { ...u, role: newRole } : u));
-    } catch (err) {
+    } catch {
       alert("Failed to update role");
     }
   };

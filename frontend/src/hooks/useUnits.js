@@ -22,9 +22,11 @@ export const useUnits = (buildingId, ownerId) => {
     } finally {
       setLoading(false);
     }
-  }, [buildingId]);
+  }, [buildingId, ownerId]);
 
   useEffect(() => {
+    // This callback starts an async read and updates the hook when it resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchUnits();
   }, [fetchUnits]);
 

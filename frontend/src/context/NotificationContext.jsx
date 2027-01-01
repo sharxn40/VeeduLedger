@@ -1,12 +1,10 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   CheckCircle2, 
   AlertCircle, 
-  Info, 
   X, 
   AlertTriangle, 
-  Loader2,
   Trash2,
   Bell
 } from 'lucide-react';
@@ -152,6 +150,8 @@ export const NotificationProvider = ({ children }) => {
   );
 };
 
+// Context hooks intentionally live beside their provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useNotification = () => {
   const context = useContext(NotificationContext);
   if (context === undefined) {

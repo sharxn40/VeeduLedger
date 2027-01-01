@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
@@ -48,7 +48,7 @@ const AddBuilding = () => {
       });
       notify('success', "Building added successfully.");
       navigate('/buildings');
-    } catch (err) {
+    } catch {
       notify('error', "Failed to add building.");
     } finally {
       setLoading(false);

@@ -1,4 +1,3 @@
-import React from 'react';
 import { useDashboardData } from '../hooks/useDashboardData';
 import { useSettings } from '../context/SettingsContext';
 import { Link, useNavigate } from 'react-router-dom';

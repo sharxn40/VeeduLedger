@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 
+const EMPTY_FILTERS = {};
+
 /**
  * A generic hook to manage financial records (Bills, Taxes, etc.)
  * Reduces code duplication across financial modules.
  */
-export const useFinancialData = (service, ownerId, filters = {}) => {
+export const useFinancialData = (service, ownerId, filters = EMPTY_FILTERS) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -22,9 +24,11 @@ export const useFinancialData = (service, ownerId, filters = {}) => {
     } finally {
       setLoading(false);
     }
-  }, [ownerId, JSON.stringify(filters)]); // JSON.stringify for deep comparison of filters
+  }, [ownerId, service, filters]);
 
   useEffect(() => {
+    // This callback starts an async read and updates the hook when it resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
   }, [fetchData]);
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { adminService } from '../../services/adminService';
 import { motion } from 'framer-motion';
 import { 
@@ -7,9 +7,7 @@ import {
   Home, 
   Layers, 
   CreditCard as IndianRupee, 
-  AlertCircle,
   TrendingUp,
-  Clock,
   Loader2
 } from 'lucide-react';
 

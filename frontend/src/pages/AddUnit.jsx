@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useBuildings } from '../hooks/useBuildings';
@@ -28,7 +28,10 @@ const AddUnit = () => {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const bId = params.get('buildingId');
+    // Initialize the form from the route or the first loaded building.
     if (bId) {
+      // Initialize this form from the route or asynchronously loaded building list.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData(prev => ({ ...prev, buildingId: bId }));
     } else if (buildings.length > 0) {
       setFormData(prev => ({ ...prev, buildingId: buildings[0].id }));
@@ -50,7 +53,7 @@ const AddUnit = () => {
         ownerId: currentUser.uid
       });
       navigate(`/units?buildingId=${formData.buildingId}`);
-    } catch (err) {
+    } catch {
       setError('Failed to add unit. Please try again.');
     } finally {
       setLoading(false);
