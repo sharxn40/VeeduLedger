@@ -1,230 +1,118 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { paymentService } from '../services/paymentService';
 import { billService } from '../services/billService';
-import { motion } from 'framer-motion';
-import { 
-  CreditCard, 
-  FileText, 
-  Clock, 
-  Home, 
-  AlertCircle,
-  IndianRupee,
-  ChevronRight,
-  Loader2
-} from 'lucide-react';
+import { AlertCircle, ArrowRight, CalendarDays, CheckCircle2, CreditCard, FileText, Home, Loader2 } from 'lucide-react';
 
 const TenantDashboard = () => {
   const { currentUser, userData } = useAuth();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [dashboardData, setDashboardData] = useState({
-    nextRent: null,
-    recentPayments: [],
-    activeBills: []
-  });
+  const [dashboardData, setDashboardData] = useState({ nextRent: null, recentPayments: [], activeBills: [] });
 
   useEffect(() => {
+    let active = true;
     const fetchTenantData = async () => {
       if (!currentUser || !userData?.tenantId) {
         setLoading(false);
         return;
       }
       setLoading(true);
+      setLoadError(false);
       try {
-        setLoadError(false);
         const [payments, bills] = await Promise.all([
           paymentService.getForTenant(userData.tenantId),
           billService.getForTenant(userData.tenantId)
         ]);
-
+        if (!active) return;
         setDashboardData({
-          nextRent: payments.find(p => p.status === 'pending') || null,
-          recentPayments: payments.filter(p => p.status === 'paid').slice(0, 5),
-          activeBills: bills.filter(bill => bill.status === 'pending')
+          nextRent: payments.find(payment => payment.status === 'pending') || null,
+          recentPayments: payments.filter(payment => payment.status === 'paid').slice(0, 3),
+          activeBills: bills.filter(bill => bill.status === 'pending').slice(0, 3)
         });
-      } catch (err) {
-        console.error("Error fetching tenant dashboard data:", err);
-        setLoadError(true);
+      } catch (error) {
+        console.error('Error fetching tenant dashboard data:', error);
+        if (active) setLoadError(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
-
     fetchTenantData();
+    return () => { active = false; };
   }, [currentUser, userData?.tenantId]);
 
-  if (loading) {
-    return (
-      <div className="flex justify-center py-20">
-        <Loader2 className="animate-spin text-blue-600" size={40} />
-      </div>
-    );
-  }
+  if (loading) return <div role="status" className="flex justify-center py-20"><Loader2 className="animate-spin text-blue-700" size={36} /></div>;
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Welcome Home</h1>
-        <p className="text-slate-500 mt-1 font-medium">Everything you need for your stay.</p>
+    <main className="mx-auto max-w-6xl space-y-7 pb-24 md:pb-8">
+      <header className="border-b border-slate-200 pb-5">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-800">Tenant portal</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">Welcome home</h1>
+        <p className="mt-1 text-sm text-slate-600">Your rent and property updates, in one place.</p>
       </header>
 
       {!userData?.tenantId ? (
-        <section role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
-          <h2 className="font-bold">Your portal invitation is not linked yet</h2>
-          <p className="mt-1 text-sm">Ask your property manager to resend the invitation to the email address you used to sign in.</p>
+        <section role="status" className="flex gap-3 border-y border-amber-200 bg-amber-50/70 px-4 py-5 text-amber-950">
+          <AlertCircle size={20} className="mt-0.5 shrink-0" />
+          <div><h2 className="font-semibold">Your portal isn’t linked yet</h2><p className="mt-1 text-sm">Ask your property manager to send an invitation to the email you used to sign in.</p></div>
         </section>
       ) : loadError ? (
-        <section role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">
-          We couldn’t load your rent and bill details. Refresh the page or try again shortly.
+        <section role="alert" className="flex gap-3 border-y border-rose-200 bg-rose-50/70 px-4 py-5 text-rose-900">
+          <AlertCircle size={20} className="mt-0.5 shrink-0" /><p className="text-sm">We couldn’t load your details. Refresh the page and try again.</p>
         </section>
       ) : null}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* Main Section */}
-        <div className="lg:col-span-2 space-y-8">
-          
-          {/* Status Card */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden"
-          >
-            <div className="absolute top-0 right-0 p-8 opacity-10">
-              <Home size={120} />
-            </div>
-            
-            <div className="relative z-10">
-              <span className="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-black uppercase tracking-widest mb-4">
-                Current Status
-              </span>
-              
-              {dashboardData.nextRent ? (
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-1">Next Rent Payment Due</h3>
-                  <p className="text-slate-500 mb-6 font-medium">For the month of {dashboardData.nextRent.month}</p>
-                  <div className="text-4xl font-black text-slate-900 flex items-baseline gap-1">
-                    <span className="text-2xl font-bold text-slate-400">₹</span>
-                    {dashboardData.nextRent.amount?.toLocaleString()}
-                  </div>
-                  <Link to="/tenant/payments" className="mt-8 inline-flex px-8 py-3 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20 active:scale-95">
-                    View payment details
-                  </Link>
-                </div>
-              ) : (
-                <div>
-                  <div className="flex items-center gap-3 text-emerald-600 mb-4">
-                    <div className="p-2 bg-emerald-50 rounded-full">
-                      <Clock size={24} />
-                    </div>
-                    <h3 className="text-xl font-bold">{userData?.tenantId ? 'All Rent Paid!' : 'No rent schedule yet'}</h3>
-                  </div>
-                  <p className="text-slate-500 font-medium">{userData?.tenantId ? 'You are currently all caught up on your rent payments. Have a great day!' : 'Your property manager has not linked a rent schedule to this portal yet.'}</p>
-                </div>
-              )}
-            </div>
-          </motion.div>
-
-          {/* Recent Activity */}
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <Clock size={20} className="text-blue-600" />
-              Recent Payments
-            </h2>
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              {dashboardData.recentPayments.length > 0 ? (
-                <div className="divide-y divide-slate-100">
-                  {dashboardData.recentPayments.map((payment) => (
-                    <div key={payment.id} className="p-5 flex items-center justify-between hover:bg-slate-50 transition-colors group">
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                          <CreditCard size={20} />
-                        </div>
-                        <div>
-                          <p className="font-bold text-slate-900">Rent Payment - {payment.month}</p>
-                          <p className="text-xs text-slate-500 font-medium">Paid via {payment.method || 'Online'}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-black text-slate-900">₹{payment.amount?.toLocaleString()}</p>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{new Date(payment.createdAt?.toDate?.() || Date.now()).toLocaleDateString()}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="p-12 text-center">
-                  <CreditCard className="mx-auto text-slate-200 mb-3" size={48} />
-                  <p className="text-slate-400 font-medium">No recent payment history.</p>
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-8">
-          
-          {/* Quick Info */}
-          <div className="bg-slate-900 text-white p-8 rounded-3xl shadow-xl shadow-slate-900/10">
-            <h3 className="text-lg font-bold mb-6">Need Help?</h3>
-            <div className="space-y-6">
-              <div className="flex gap-4">
-                <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center shrink-0">
-                  <AlertCircle size={20} className="text-blue-400" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold">Contact Manager</p>
-                  <p className="text-xs text-slate-400 mt-0.5">Quick support for maintenance.</p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center shrink-0">
-                  <FileText size={20} className="text-emerald-400" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold">Lease Agreement</p>
-                  <p className="text-xs text-slate-400 mt-0.5">View your contract terms.</p>
-                </div>
-              </div>
-            </div>
+      {userData?.tenantId && !loadError && (
+        <section aria-label="Rent status" className="grid overflow-hidden rounded-2xl bg-[#172b3b] text-white md:grid-cols-[1fr_auto] md:items-center">
+          <div className="p-6 md:p-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">Rent status</p>
+            {dashboardData.nextRent ? (
+              <>
+                <h2 className="mt-2 text-2xl font-semibold">Payment due</h2>
+                <p className="mt-1 text-sm text-slate-300">{dashboardData.nextRent.month || 'Current rent'}{dashboardData.nextRent.dueDate ? ` · Due ${dashboardData.nextRent.dueDate}` : ''}</p>
+              </>
+            ) : (
+              <><h2 className="mt-2 text-2xl font-semibold">You’re all caught up</h2><p className="mt-1 text-sm text-slate-300">No pending rent records at the moment.</p></>
+            )}
           </div>
-
-          {/* Active Bills */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">Utility Bills</h3>
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
-              {dashboardData.activeBills.length > 0 ? (
-                <div className="space-y-3">
-                  {dashboardData.activeBills.slice(0, 3).map(bill => (
-                    <div key={bill.id} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
-                      <div>
-                        <p className="text-sm font-bold capitalize text-slate-900">{bill.type || 'Utility'} bill</p>
-                        <p className="text-xs text-slate-500">Due {bill.dueDate || 'date not set'}</p>
-                      </div>
-                      <p className="shrink-0 font-black text-slate-900">₹{Number(bill.amount || 0).toLocaleString()}</p>
-                    </div>
-                  ))}
-                  <Link to="/tenant/bills" className="inline-flex items-center gap-1 text-sm font-bold text-blue-600 hover:text-blue-700">
-                    View all bills <ChevronRight size={16} />
-                  </Link>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center text-center py-4">
-                  <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3">
-                    <FileText className="text-slate-300" size={24} />
-                  </div>
-                  <p className="text-sm text-slate-500 font-medium">No pending utility bills.</p>
-                </div>
-              )}
-            </div>
+          <div className="border-t border-white/10 px-6 py-5 md:border-l md:border-t-0 md:px-8">
+            {dashboardData.nextRent ? <><p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Amount due</p><p className="mt-1 text-2xl font-semibold">₹{Number(dashboardData.nextRent.amount || 0).toLocaleString()}</p></> : <CheckCircle2 size={28} className="text-[#a9c8b6]" />}
+            <Link to="/tenant/payments" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-blue-200">View rent records <ArrowRight size={15} /></Link>
           </div>
+        </section>
+      )}
 
-        </div>
+      <div className="grid gap-8 lg:grid-cols-2">
+        <section aria-labelledby="tenant-bills-title">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2"><FileText size={18} className="text-slate-500" /><h2 id="tenant-bills-title" className="text-lg font-semibold text-slate-950">Utility bills</h2></div>
+            <Link to="/tenant/bills" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-800 hover:text-blue-950">All bills <ArrowRight size={15} /></Link>
+          </div>
+          {dashboardData.activeBills.length ? (
+            <div className="divide-y divide-slate-200 border-y border-slate-200">
+              {dashboardData.activeBills.map(bill => <article key={bill.id} className="flex items-center justify-between gap-4 py-4"><div className="min-w-0"><p className="truncate text-sm font-semibold capitalize text-slate-900">{bill.type || 'Utility'} bill</p><p className="mt-1 text-xs text-slate-500">Due {bill.dueDate || 'date not set'}</p></div><p className="shrink-0 text-sm font-semibold text-slate-900">₹{Number(bill.amount || 0).toLocaleString()}</p></article>)}
+            </div>
+          ) : <p className="border-y border-slate-200 py-5 text-sm text-slate-600">No pending utility bills.</p>}
+        </section>
+
+        <section aria-labelledby="tenant-payments-title">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2"><CreditCard size={18} className="text-slate-500" /><h2 id="tenant-payments-title" className="text-lg font-semibold text-slate-950">Recent payments</h2></div>
+            <Link to="/tenant/payments" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-800 hover:text-blue-950">All payments <ArrowRight size={15} /></Link>
+          </div>
+          {dashboardData.recentPayments.length ? (
+            <div className="divide-y divide-slate-200 border-y border-slate-200">
+              {dashboardData.recentPayments.map(payment => <article key={payment.id} className="flex items-center justify-between gap-4 py-4"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-900">{payment.month || 'Rent payment'}</p><p className="mt-1 text-xs text-slate-500">{payment.paymentDate?.toDate ? payment.paymentDate.toDate().toLocaleDateString() : 'Recorded payment'}</p></div><p className="shrink-0 text-sm font-semibold text-slate-900">₹{Number(payment.amount || 0).toLocaleString()}</p></article>)}
+            </div>
+          ) : <div className="flex items-center gap-3 border-y border-slate-200 py-5 text-sm text-slate-600"><CalendarDays size={18} className="text-slate-400" />No payments recorded yet.</div>}
+        </section>
       </div>
-    </div>
+
+      <aside className="flex items-start gap-3 border-t border-slate-200 pt-5 text-slate-600">
+        <Home size={18} className="mt-0.5 shrink-0 text-slate-500" /><p className="text-sm">For maintenance or lease questions, contact your property manager directly.</p>
+      </aside>
+    </main>
   );
 };
 
