@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTenants } from '../hooks/useTenants';
 import { tenantService } from '../services/tenantService';
 import { useNotification } from '../context/NotificationContext';
+import { getInvitationErrorMessage } from '../utils/invitationErrors';
 import { UserPlus, Loader2, Phone, Home, Eye, Trash2, Mail, CheckCircle2 } from 'lucide-react';
 import EmptyState from '../components/ui/EmptyState';
 
@@ -12,15 +13,33 @@ const Tenants = () => {
   const { tenants, loading, refresh } = useTenants(currentUser.uid);
   const { notify } = useNotification();
   const [inviteLoading, setInviteLoading] = useState(null);
+  const [now, setNow] = useState(0);
+
+  useEffect(() => {
+    const hasRecentInvite = tenants.some((tenant) => {
+      const sentAt = tenant.inviteSentAt?.toMillis?.() ?? 0;
+      return sentAt && Date.now() - sentAt < 60_000;
+    });
+    if (!hasRecentInvite) return undefined;
+
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [tenants]);
+
+  const getInviteCooldown = (tenant) => {
+    const sentAt = tenant.inviteSentAt?.toMillis?.() ?? 0;
+    return Math.max(0, Math.ceil((sentAt + 60_000 - now) / 1000));
+  };
 
   const handleInvite = async (tenant) => {
     setInviteLoading(tenant.id);
     try {
       const email = await tenantService.sendInvite(tenant.id);
-      notify('success', `Sign-in link sent to ${email}.`);
+      await refresh();
+      notify('success', `Sign-in link sent to ${email}. Ask the tenant to open it and sign in with that same email.`);
     } catch (err) {
       console.error('Failed to send tenant invitation:', err);
-      notify('error', 'Could not send the invitation. Check the email and Firebase email-link settings.');
+      notify('error', getInvitationErrorMessage(err));
     } finally {
       setInviteLoading(null);
     }
@@ -93,7 +112,7 @@ const Tenants = () => {
                     </div>
                   </div>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${tenant.userId ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-100'}`}>
-                    {tenant.userId ? 'Portal active' : 'Invite pending'}
+                    {tenant.userId ? 'Portal active' : tenant.inviteSentAt ? 'Invite sent' : tenant.email ? 'Ready to invite' : 'Email needed'}
                   </span>
                 </div>
 
@@ -123,8 +142,9 @@ const Tenants = () => {
                     <button
                       type="button"
                       onClick={() => handleInvite(tenant)}
-                      disabled={inviteLoading === tenant.id}
-                      aria-label={`Resend portal invitation to ${tenant.name}`}
+                      disabled={inviteLoading === tenant.id || getInviteCooldown(tenant) > 0}
+                      aria-label={`Send portal invitation to ${tenant.name}`}
+                      title={getInviteCooldown(tenant) > 0 ? `Try again in ${getInviteCooldown(tenant)} seconds` : `Send invitation to ${tenant.email}`}
                       className="px-4 bg-indigo-50 text-indigo-700 rounded-xl hover:bg-indigo-100 transition-colors disabled:opacity-50"
                     >
                       {inviteLoading === tenant.id ? <Loader2 size={18} className="animate-spin" /> : <Mail size={18} />}
@@ -183,7 +203,7 @@ const Tenants = () => {
                       <td className="px-8 py-6">
                         <span className={`px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 border ${tenant.userId ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-100'}`}>
                           {tenant.userId ? <CheckCircle2 size={13} /> : <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>}
-                          {tenant.userId ? 'Portal active' : 'Invite pending'}
+                          {tenant.userId ? 'Portal active' : tenant.inviteSentAt ? 'Invite sent' : tenant.email ? 'Ready to invite' : 'Email needed'}
                         </span>
                       </td>
                       <td className="px-8 py-6 text-right">
@@ -192,9 +212,9 @@ const Tenants = () => {
                             <button
                               type="button"
                               onClick={() => handleInvite(tenant)}
-                              disabled={inviteLoading === tenant.id}
+                              disabled={inviteLoading === tenant.id || getInviteCooldown(tenant) > 0}
                               className="p-2.5 text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all disabled:opacity-50"
-                              title={`Send portal invitation to ${tenant.email}`}
+                              title={getInviteCooldown(tenant) > 0 ? `Try again in ${getInviteCooldown(tenant)} seconds` : `Send invitation to ${tenant.email}`}
                               aria-label={`Send portal invitation to ${tenant.name}`}
                             >
                               {inviteLoading === tenant.id ? <Loader2 size={18} className="animate-spin" /> : <Mail size={18} />}

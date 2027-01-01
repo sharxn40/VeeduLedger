@@ -6,6 +6,7 @@ import {
   where, 
   writeBatch,
   doc, 
+  updateDoc,
   serverTimestamp,
   runTransaction
 } from "firebase/firestore";
@@ -79,6 +80,9 @@ export const tenantService = {
     await sendSignInLinkToEmail(auth, email, {
       url: `${appUrl}/accept-invite?inviteTenantId=${encodeURIComponent(id)}`,
       handleCodeInApp: true
+    });
+    await updateDoc(doc(db, COLLECTION_NAME, id), {
+      inviteSentAt: serverTimestamp()
     });
     return email;
   },

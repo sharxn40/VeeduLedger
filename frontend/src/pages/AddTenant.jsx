@@ -6,6 +6,7 @@ import { useSettings } from '../context/SettingsContext';
 import { useBuildings } from '../hooks/useBuildings';
 import { unitService } from '../services/unitService';
 import { tenantService } from '../services/tenantService';
+import { getInvitationErrorMessage } from '../utils/invitationErrors';
 import { 
   User, 
   Mail,
@@ -119,17 +120,17 @@ const AddTenant = () => {
         unitNumbers, // Array of numbers
         ownerId: currentUser.uid
       });
-      let inviteSent = false;
+      let inviteError = null;
       try {
         await tenantService.sendInvite(tenantId);
-        inviteSent = true;
-      } catch (inviteError) {
-        console.error('Tenant invitation could not be sent:', inviteError);
+      } catch (error) {
+        inviteError = error;
+        console.error('Tenant invitation could not be sent:', error);
       }
-      if (inviteSent) {
+      if (!inviteError) {
         notify('success', 'Tenant added. A secure sign-in link was sent by email.');
       } else {
-        notify('error', 'Tenant added, but the invitation email could not be sent. You can retry from the tenant list.');
+        notify('error', `Tenant added, but ${getInvitationErrorMessage(inviteError)}`);
       }
       navigate('/tenants');
     } catch {

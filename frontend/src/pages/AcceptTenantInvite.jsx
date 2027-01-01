@@ -12,6 +12,20 @@ const AcceptTenantInvite = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const getAcceptErrorMessage = (err) => {
+    const messages = {
+      'auth/invalid-action-code': 'This invitation link has expired or was already used. Ask your property manager to send a new one.',
+      'auth/expired-action-code': 'This invitation link has expired. Ask your property manager to send a new one.',
+      'auth/invalid-email': 'This email does not match the invitation. Enter the exact email address where the invitation was sent.',
+      'auth/tenant-id-mismatch': 'This invitation belongs to a different sign-in setup. Ask your property manager to send a fresh invitation.',
+      'auth/quota-exceeded': 'Email sign-in is temporarily limited. Wait and try again later, or ask your property manager to resend the invitation.',
+      'auth/network-request-failed': 'We could not reach Firebase. Check your internet connection and try again.'
+    };
+    if (messages[err.code]) return messages[err.code];
+    if (!err.code && err.message) return err.message;
+    return 'We could not connect this account to the tenant record. Check the invitation email and try again.';
+  };
+
   const handleAccept = async (event) => {
     event.preventDefault();
     setError('');
@@ -30,12 +44,7 @@ const AcceptTenantInvite = () => {
     } catch (err) {
       console.error('Unable to accept tenant invitation:', err);
       if (signedInUser) await signOut(auth).catch(() => {});
-      const messages = {
-        'auth/invalid-action-code': 'This invitation link has expired or was already used. Ask your property manager to send a new one.',
-        'auth/invalid-email': 'Enter the email address that received the invitation.',
-        'auth/expired-action-code': 'This invitation link has expired. Ask your property manager to send a new one.'
-      };
-      setError(messages[err.code] || err.message || 'We could not connect this account to the tenant record. Please try again.');
+      setError(getAcceptErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -55,6 +64,9 @@ const AcceptTenantInvite = () => {
           <p className="mt-2 text-sm leading-6 text-gray-500">
             Enter the email address this invitation was sent to. We’ll verify it and connect your tenant portal.
           </p>
+          <p className="mt-2 text-sm leading-6 text-gray-500">
+            Use the exact address in the invitation inbox, even if you use a different email to sign in elsewhere.
+          </p>
 
           {!isValidLink && (
             <div role="alert" className="mt-6 flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm font-medium text-amber-800">
@@ -64,7 +76,7 @@ const AcceptTenantInvite = () => {
           )}
 
           {error && (
-            <div role="alert" className="mt-6 flex items-start gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm font-medium text-red-700">
+            <div role="alert" aria-live="polite" className="mt-6 flex items-start gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm font-medium text-red-700">
               <AlertCircle size={18} className="mt-0.5 shrink-0" />
               <p>{error}</p>
             </div>
