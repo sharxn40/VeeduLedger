@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTenants } from '../hooks/useTenants';
@@ -31,7 +31,7 @@ const Tenants = () => {
       try {
         await tenantService.delete(id, unitIds);
         refresh();
-      } catch (err) {
+      } catch {
         alert('Failed to remove tenant. Please try again.');
       }
     }
@@ -46,7 +46,7 @@ const Tenants = () => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Tenants Directory</h1>
@@ -54,7 +54,7 @@ const Tenants = () => {
         </div>
         <Link 
           to="/tenants/add"
-          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-lg shadow-blue-600/20 active:scale-95"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-sm active:scale-95"
         >
           <UserPlus size={20} />
           Onboard Tenant
@@ -74,7 +74,7 @@ const Tenants = () => {
           {/* Mobile Card Layout */}
           <div className="grid grid-cols-1 gap-4 md:hidden">
             {tenants.map((tenant) => (
-              <div key={tenant.id} className="card p-5 space-y-4 border-none shadow-lg shadow-gray-100/50">
+              <div key={tenant.id} className="card p-5 space-y-4 border border-gray-200 shadow-sm">
                 <div className="flex justify-between items-start">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center font-black text-xl">
@@ -142,7 +142,7 @@ const Tenants = () => {
           </div>
 
           {/* Desktop Table Layout */}
-          <div className="hidden md:block card overflow-hidden border-none shadow-xl shadow-gray-100/50">
+          <div className="hidden md:block card overflow-hidden border border-gray-200 shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -157,7 +157,7 @@ const Tenants = () => {
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {tenants.map((tenant) => (
-                    <tr key={tenant.id} className="hover:bg-blue-50/20 transition-colors group">
+                    <tr key={tenant.id} className="hover:bg-gray-50 transition-colors group">
                       <td className="px-8 py-6">
                         <div className="font-bold text-gray-900">{tenant.name}</div>
                       </td>
@@ -202,7 +202,7 @@ const Tenants = () => {
                           )}
                           <Link 
                             to={`/tenants/${tenant.id}`}
-                            className="p-2.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
+                            className="p-2.5 text-gray-400 hover:text-blue-600 hover:bg-gray-100 rounded-xl transition-all"
                             title="View Details"
                           >
                             <Eye size={18} />

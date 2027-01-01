@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
@@ -31,7 +31,6 @@ const Units = () => {
   const navigate = useNavigate();
   
   const { buildings, loading: buildingsLoading } = useBuildings(currentUser.uid);
-  const [selectedBuildingId, setSelectedBuildingId] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const { units, loading: unitsLoading, refresh: refreshUnits } = useUnits(selectedBuildingId, currentUser.uid);
 
@@ -42,16 +41,7 @@ const Units = () => {
 
   const currencySymbol = settings.currencySymbol || '₹';
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const bId = params.get('buildingId');
-    
-    if (bId) {
-      setSelectedBuildingId(bId);
-    } else if (buildings.length > 0) {
-      setSelectedBuildingId(buildings[0].id);
-    }
-  }, [buildings, location.search]);
+  const selectedBuildingId = new URLSearchParams(location.search).get('buildingId') || buildings[0]?.id || '';
 
   // Local filter for search
   const filteredUnits = useMemo(() => {
@@ -63,7 +53,6 @@ const Units = () => {
 
   const handleBuildingChange = (e) => {
     const bId = e.target.value;
-    setSelectedBuildingId(bId);
     navigate(`/units?buildingId=${bId}`, { replace: true });
   };
 
@@ -88,7 +77,7 @@ const Units = () => {
       notify('success', "Unit updated successfully.");
       refreshUnits();
       setIsModalOpen(false);
-    } catch (err) {
+    } catch {
       notify('error', "Failed to update unit.");
     } finally {
       setUpdateLoading(false);
@@ -104,7 +93,7 @@ const Units = () => {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
+    <div className="space-y-6 pb-16">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Units Management</h1>
@@ -112,7 +101,7 @@ const Units = () => {
         </div>
         <Link 
           to={selectedBuildingId ? `/units/add?buildingId=${selectedBuildingId}` : "/units/add"}
-          className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/20 active:scale-95"
+          className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95"
         >
           <Plus size={20} />
           Add Unit
@@ -125,7 +114,7 @@ const Units = () => {
           <select 
             value={selectedBuildingId}
             onChange={handleBuildingChange}
-            className="w-full pl-12 pr-10 py-3.5 bg-white border border-gray-100 rounded-2xl shadow-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all appearance-none font-bold text-gray-700"
+            className="w-full pl-12 pr-10 py-3.5 bg-white border border-gray-100 rounded-xl shadow-none focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-all appearance-none font-bold text-gray-700"
           >
             {buildings.length === 0 && <option value="">No buildings available</option>}
             {buildings.map(b => (
@@ -142,7 +131,7 @@ const Units = () => {
             placeholder="Search units..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-100 rounded-2xl shadow-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all font-medium text-gray-700"
+            className="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-100 rounded-xl shadow-none focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-all font-medium text-gray-700"
           />
         </div>
       </div>
@@ -163,7 +152,7 @@ const Units = () => {
           {/* Mobile Card Layout */}
           <div className="grid grid-cols-1 gap-4 md:hidden">
             {filteredUnits.map((unit) => (
-              <div key={unit.id} className="card p-5 space-y-4 border-none shadow-lg shadow-gray-100/50">
+              <div key={unit.id} className="card p-5 space-y-4 border border-gray-200 shadow-sm">
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="font-black text-gray-900 leading-tight text-lg">Unit {unit.unitNumber}</h3>
@@ -199,7 +188,7 @@ const Units = () => {
           </div>
 
           {/* Desktop Table Layout */}
-          <div className="hidden md:block card overflow-hidden border-none shadow-xl shadow-gray-100/50">
+          <div className="hidden md:block card overflow-hidden border border-gray-200 shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -213,7 +202,7 @@ const Units = () => {
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {filteredUnits.map((unit) => (
-                    <tr key={unit.id} className="hover:bg-blue-50/20 transition-colors group">
+                    <tr key={unit.id} className="hover:bg-gray-50 transition-colors group">
                       <td className="px-8 py-6 font-bold text-gray-900 text-base">Unit {unit.unitNumber}</td>
                       <td className="px-8 py-6 font-medium text-gray-600">{unit.floorNumber}</td>
                       <td className="px-8 py-6 text-gray-900 font-black text-lg">{currencySymbol}{unit.rentAmount?.toLocaleString()}</td>

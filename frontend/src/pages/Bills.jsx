@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { useFinancialData } from '../hooks/useFinancialData';
@@ -13,10 +13,8 @@ import {
   Filter, 
   Building2, 
   Home, 
-  IndianRupee, 
   Calendar,
   CheckCircle2,
-  Clock,
   Zap,
   Droplets,
   Wrench,
@@ -87,7 +85,7 @@ const Bills = () => {
       }
     };
     loadUnits();
-  }, [formData.buildingId]);
+  }, [formData.buildingId, currentUser.uid]);
 
   useEffect(() => {
     const loadFilterUnits = async () => {
@@ -99,7 +97,7 @@ const Bills = () => {
       }
     };
     loadFilterUnits();
-  }, [filters.buildingId]);
+  }, [filters.buildingId, currentUser.uid]);
   const handleAddBill = async (e) => {
     e.preventDefault();
     setFormLoading(true);
@@ -121,7 +119,7 @@ const Bills = () => {
       setIsModalOpen(false);
       setFormData({ buildingId: '', unitId: '', type: 'electricity', amount: 0, dueDate: '' });
       refresh();
-    } catch (err) {
+    } catch {
       notify('error', "Failed to add bill.");
     } finally {
       setFormLoading(false);
@@ -142,20 +140,8 @@ const Bills = () => {
       setIsUploadModalOpen(false);
       setSelectedBill(null);
       refresh();
-    } catch (err) {
+    } catch {
       notify('error', "Failed to record payment.");
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const handleMarkPaid = async (id) => {
-    setActionLoading(id);
-    try {
-      await billService.markAsPaid(id);
-      refresh();
-    } catch (err) {
-      notify('error', "Failed to update status.");
     } finally {
       setActionLoading(null);
     }
@@ -171,7 +157,7 @@ const Bills = () => {
           await billService.delete(id);
           notify('success', "Bill record deleted.");
           refresh();
-        } catch (err) {
+        } catch {
           notify('error', "Failed to delete record.");
         } finally {
           setActionLoading(null);
@@ -189,7 +175,7 @@ const Bills = () => {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
+    <div className="space-y-6 pb-16">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Unit Bills</h1>
@@ -197,7 +183,7 @@ const Bills = () => {
         </div>
         <button 
           onClick={() => setIsModalOpen(true)}
-          className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/20 active:scale-95"
+          className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95"
         >
           <PlusCircle size={20} />
           Record Bill
@@ -212,7 +198,7 @@ const Bills = () => {
             placeholder="Search bills..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 bg-white border border-gray-100 rounded-2xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all font-bold text-gray-700 shadow-sm"
+            className="w-full pl-12 pr-4 py-3 bg-white border border-gray-100 rounded-xl focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-all font-bold text-gray-700 shadow-sm"
           />
         </div>
 
@@ -221,7 +207,7 @@ const Bills = () => {
           <select 
             value={filters.buildingId}
             onChange={(e) => setFilters({ ...filters, buildingId: e.target.value, unitId: '' })}
-            className="w-full pl-12 pr-10 py-3 bg-white border border-gray-100 rounded-2xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none appearance-none font-bold text-gray-700 shadow-sm"
+            className="w-full pl-12 pr-10 py-3 bg-white border border-gray-100 rounded-xl focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none appearance-none font-bold text-gray-700 shadow-sm"
           >
             <option value="">All Buildings</option>
             {buildings.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
@@ -234,7 +220,7 @@ const Bills = () => {
           <select 
             value={filters.unitId}
             onChange={(e) => setFilters({ ...filters, unitId: e.target.value })}
-            className="w-full pl-12 pr-10 py-3 bg-white border border-gray-100 rounded-2xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none appearance-none font-bold text-gray-700 shadow-sm disabled:opacity-50"
+            className="w-full pl-12 pr-10 py-3 bg-white border border-gray-100 rounded-xl focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none appearance-none font-bold text-gray-700 shadow-sm disabled:opacity-50"
             disabled={!filters.buildingId}
           >
             <option value="">All Units</option>
@@ -248,7 +234,7 @@ const Bills = () => {
           <select 
             value={filters.status}
             onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-            className="w-full pl-12 pr-10 py-3 bg-white border border-gray-100 rounded-2xl focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none appearance-none font-bold text-gray-700 shadow-sm"
+            className="w-full pl-12 pr-10 py-3 bg-white border border-gray-100 rounded-xl focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none appearance-none font-bold text-gray-700 shadow-sm"
           >
             <option value="">All Statuses</option>
             <option value="pending">Pending</option>
@@ -312,7 +298,7 @@ const Bills = () => {
                             navigator.clipboard.writeText(bill.consumerNumber);
                             notify('success', 'Consumer number copied!');
                           }}
-                          className="p-1 hover:bg-blue-50 text-blue-400 rounded transition-colors"
+                          className="p-1 hover:bg-gray-100 text-blue-400 rounded transition-colors"
                         >
                           <Copy size={12} />
                         </button>
@@ -368,7 +354,7 @@ const Bills = () => {
             {/* Mobile History Card Layout */}
             <div className="grid grid-cols-1 gap-4 md:hidden">
               {historyBills.map((bill) => (
-                <div key={bill.id} className="card p-5 space-y-4 border-none shadow-lg shadow-gray-100/50">
+                <div key={bill.id} className="card p-5 space-y-4 border border-gray-200 shadow-sm">
                   <div className="flex justify-between items-start">
                     <div>
                       <h3 className="font-black text-gray-900 leading-tight">Unit {bill.unitNumber}</h3>
@@ -421,7 +407,7 @@ const Bills = () => {
             </div>
 
             {/* Desktop History Table Layout */}
-            <div className="hidden md:block card overflow-hidden border-none shadow-xl shadow-gray-100/50">
+            <div className="hidden md:block card overflow-hidden border border-gray-200 shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -436,7 +422,7 @@ const Bills = () => {
                   </thead>
                   <tbody className="divide-y divide-gray-50">
                     {historyBills.map((bill) => (
-                      <tr key={bill.id} className="hover:bg-blue-50/20 transition-colors group">
+                      <tr key={bill.id} className="hover:bg-gray-50 transition-colors group">
                         <td className="px-8 py-6">
                           <div className="font-bold text-gray-900">Unit {bill.unitNumber}</div>
                           <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">{bill.buildingName}</div>
@@ -460,7 +446,7 @@ const Bills = () => {
                                 href={bill.receiptUrl} 
                                 target="_blank" 
                                 rel="noopener noreferrer"
-                                className="p-2 text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
+                                className="p-2 text-blue-600 hover:bg-gray-100 rounded-xl transition-all"
                               >
                                 <FileText size={18} />
                               </a>
@@ -497,7 +483,7 @@ const Bills = () => {
 
       <Modal isOpen={isPayModalOpen} onClose={() => setIsPayModalOpen(false)} title="Pay Electricity Bill (KSEB)">
         {selectedBill && (
-          <div className="space-y-8 py-4">
+          <div className="space-y-6 py-4">
             <div className="bg-amber-50 border border-amber-100 p-6 rounded-[2rem] space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-[10px] font-black text-amber-600 uppercase tracking-widest">Consumer Number</span>

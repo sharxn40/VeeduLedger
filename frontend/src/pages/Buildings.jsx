@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
@@ -22,7 +21,7 @@ const Buildings = () => {
           await buildingService.delete(id);
           notify('success', "Building removed successfully.");
           refresh();
-        } catch (err) {
+        } catch {
           notify('error', "Failed to delete building.");
         }
       }
@@ -38,7 +37,7 @@ const Buildings = () => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Your Buildings</h1>
@@ -46,7 +45,7 @@ const Buildings = () => {
         </div>
         <Link 
           to="/buildings/add"
-          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-lg shadow-blue-600/20 active:scale-95"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-sm active:scale-95"
         >
           <Plus size={20} />
           Add Building
@@ -73,8 +72,8 @@ const Buildings = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.1 }}
-              whileHover={{ y: -8, scale: 1.02 }}
-              className="card group hover:shadow-2xl hover:shadow-blue-900/10 transition-all duration-500 overflow-hidden flex flex-col border-none ring-1 ring-gray-100"
+
+              className="card group hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col border border-gray-200"
             >
               <div className="p-6 flex-1">
                 <div className="flex justify-between items-start mb-6">

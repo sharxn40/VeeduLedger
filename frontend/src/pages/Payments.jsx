@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useNotification } from '../context/NotificationContext';
@@ -6,14 +6,11 @@ import { usePayments } from '../hooks/usePayments';
 import { useTenants } from '../hooks/useTenants';
 import { paymentService } from '../services/paymentService';
 import { 
-  IndianRupee, 
   Calendar, 
   Filter, 
   CheckCircle2, 
   Loader2, 
   PlusCircle, 
-  Home,
-  Building2,
   ChevronDown,
   Search,
   Trash2,
@@ -61,7 +58,7 @@ const Payments = () => {
       } else {
         notify('info', "All payments for this month have already been generated.");
       }
-    } catch (err) {
+    } catch {
       notify('error', "Failed to generate payments.");
     } finally { setIsGenerating(false); }
   };
@@ -84,7 +81,7 @@ const Payments = () => {
           } else {
             notify('info', "No eligible pending payments found for this month.");
           }
-        } catch (err) {
+        } catch {
           notify('error', "Failed to apply late fees.");
         } finally { setIsApplyingFees(false); }
       }
@@ -97,7 +94,7 @@ const Payments = () => {
       await paymentService.markAsPaid(id);
       notify('success', "Payment received successfully.");
       refresh();
-    } catch (err) { notify('error', "Failed to update status."); }
+    } catch { notify('error', "Failed to update status."); }
     finally { setActionLoading(null); }
   };
 
@@ -111,7 +108,7 @@ const Payments = () => {
           await paymentService.delete(id);
           notify('success', "Payment record deleted.");
           refresh();
-        } catch (err) { notify('error', "Failed to delete record."); }
+        } catch { notify('error', "Failed to delete record."); }
         finally { setActionLoading(null); }
       }
     );
@@ -126,7 +123,7 @@ const Payments = () => {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
+    <div className="space-y-6 pb-16">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Collections</h1>
@@ -146,7 +143,7 @@ const Payments = () => {
           <button 
             onClick={handleGenerate}
             disabled={isGenerating || tenants.length === 0}
-            className="flex-1 md:flex-none px-8 py-3.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/20 active:scale-95"
+            className="flex-1 md:flex-none px-8 py-3.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95"
           >
             {isGenerating ? <Loader2 className="animate-spin" size={20} /> : <PlusCircle size={20} />}
             Generate {new Date().toLocaleString('default', { month: 'long' })}
@@ -162,7 +159,7 @@ const Payments = () => {
             placeholder="Search by tenant or property..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-100 rounded-2xl shadow-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all font-medium"
+            className="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-100 rounded-xl shadow-none focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-all font-medium"
           />
         </div>
 
@@ -171,7 +168,7 @@ const Payments = () => {
           <select 
             value={monthFilter}
             onChange={(e) => setMonthFilter(e.target.value)}
-            className="w-full pl-12 pr-10 py-3.5 bg-white border border-gray-100 rounded-2xl shadow-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all appearance-none font-bold text-gray-700"
+            className="w-full pl-12 pr-10 py-3.5 bg-white border border-gray-100 rounded-xl shadow-none focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-all appearance-none font-bold text-gray-700"
           >
             <option value="">All Months</option>
             {[...Array(6)].map((_, i) => {
@@ -189,7 +186,7 @@ const Payments = () => {
           <select 
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full pl-12 pr-10 py-3.5 bg-white border border-gray-100 rounded-2xl shadow-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all appearance-none font-bold text-gray-700"
+            className="w-full pl-12 pr-10 py-3.5 bg-white border border-gray-100 rounded-xl shadow-none focus:ring-2 focus:ring-gray-200 focus:border-gray-500 outline-none transition-all appearance-none font-bold text-gray-700"
           >
             <option value="">All Statuses</option>
             <option value="pending">Pending</option>
@@ -212,7 +209,7 @@ const Payments = () => {
           {/* Mobile Card Layout */}
           <div className="grid grid-cols-1 gap-4 md:hidden">
             {filteredPayments.map((p) => (
-              <div key={p.id} className="card p-5 space-y-4 border-none shadow-lg shadow-gray-100/50">
+              <div key={p.id} className="card p-5 space-y-4 border border-gray-200 shadow-sm">
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="font-black text-gray-900 leading-tight">{p.tenantName}</h3>
@@ -265,7 +262,7 @@ const Payments = () => {
           </div>
 
           {/* Desktop Table Layout */}
-          <div className="hidden md:block card overflow-hidden border-none shadow-xl shadow-gray-100/50">
+          <div className="hidden md:block card overflow-hidden border border-gray-200 shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -279,7 +276,7 @@ const Payments = () => {
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {filteredPayments.map((p) => (
-                    <tr key={p.id} className="hover:bg-blue-50/20 transition-colors group">
+                    <tr key={p.id} className="hover:bg-gray-50 transition-colors group">
                       <td className="px-8 py-6">
                         <div className="font-bold text-gray-900 text-base">{p.tenantName}</div>
                         <div className="flex items-center gap-2 mt-1">
