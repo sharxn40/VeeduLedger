@@ -82,3 +82,68 @@ h1, h2, h3, h4, h5, h6 {
   background-size: 200% auto;
   animation: gradient 4s linear infinite;
 }
+
+/* Monochrome visual system shared by public, owner, tenant, and admin screens. */
+:root {
+  color-scheme: light;
+  --ink: #111214;
+  --ink-soft: #33363a;
+  --paper: #ffffff;
+  --surface: #f3f4f5;
+  --line: #dfe1e4;
+}
+
+body {
+  background: #f5f5f5;
+  color: var(--ink);
+}
+
+.card {
+  border-color: var(--line);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(17 18 20 / 4%);
+}
+
+/* Main buttons and selected navigation become near-black. */
+[class~="bg-blue-600"], [class~="bg-blue-700"], [class~="bg-blue-800"], [class~="bg-blue-900"],
+[class~="bg-indigo-600"], [class~="bg-indigo-700"], [class~="bg-indigo-800"],
+[class~="bg-emerald-600"], [class~="bg-purple-600"], [class~="bg-rose-600"] {
+  background-color: var(--ink) !important;
+  color: #fff !important;
+}
+
+[class~="hover:bg-blue-700"]:hover, [class~="hover:bg-blue-800"]:hover, [class~="hover:bg-blue-900"]:hover,
+[class~="hover:bg-indigo-700"]:hover, [class~="hover:bg-emerald-700"]:hover {
+  background-color: #303236 !important;
+}
+
+/* Colored status panels and icon wells use neutral gray surfaces. */
+[class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"],
+[class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-green-50"], [class*="bg-green-100"],
+[class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"],
+[class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"],
+[class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-red-50"], [class*="bg-red-100"],
+[class*="bg-orange-50"], [class*="bg-orange-100"] {
+  background-color: #f0f1f2 !important;
+}
+
+[class*="text-blue-"], [class*="text-indigo-"], [class*="text-emerald-"], [class*="text-green-"],
+[class*="text-purple-"], [class*="text-violet-"], [class*="text-amber-"], [class*="text-yellow-"],
+[class*="text-rose-"], [class*="text-red-"], [class*="text-orange-"] {
+  color: var(--ink-soft) !important;
+}
+
+[class*="border-blue-"], [class*="border-indigo-"], [class*="border-emerald-"], [class*="border-green-"],
+[class*="border-purple-"], [class*="border-violet-"], [class*="border-amber-"], [class*="border-yellow-"],
+[class*="border-rose-"], [class*="border-red-"], [class*="border-orange-"] {
+  border-color: var(--line) !important;
+}
+
+[class*="bg-gradient-to-"] {
+  background-image: linear-gradient(135deg, #fff, #f2f3f4) !important;
+}
+
+::selection {
+  background: #d9dbde;
+  color: #111214;
+}
