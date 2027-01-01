@@ -32,22 +32,21 @@ const Units = () => {
   
   const { buildings, loading: buildingsLoading } = useBuildings(currentUser.uid);
   const [searchTerm, setSearchTerm] = useState('');
-  const { units, loading: unitsLoading, refresh: refreshUnits } = useUnits(selectedBuildingId, currentUser.uid);
+  const selectedBuildingId = new URLSearchParams(location.search).get('buildingId') || buildings[0]?.id || '';
+  const { units, loading: unitsLoading, error: unitsError, refresh: refreshUnits } = useUnits(selectedBuildingId, currentUser.uid);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUnit, setEditingUnit] = useState(null);
   const [updateLoading, setUpdateLoading] = useState(false);
 
-  const currencySymbol = settings.currencySymbol || '₹';
-
-  const selectedBuildingId = new URLSearchParams(location.search).get('buildingId') || buildings[0]?.id || '';
+  const currencySymbol = settings?.currencySymbol || '₹';
 
   // Local filter for search
   const filteredUnits = useMemo(() => {
     if (!searchTerm) return units;
-    return units.filter(u => 
-      u.unitNumber.toLowerCase().includes(searchTerm.toLowerCase())
+    return units.filter(u =>
+      String(u.unitNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [units, searchTerm]);
 
@@ -136,7 +135,14 @@ const Units = () => {
         </div>
       </div>
 
-      {unitsLoading ? (
+      {unitsError ? (
+        <section role="alert" className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-5 text-sm text-neutral-700 sm:flex-row sm:items-center sm:justify-between">
+          <p>Units could not be loaded. Check your connection and try again.</p>
+          <button type="button" onClick={refreshUnits} className="min-h-10 rounded-lg bg-neutral-950 px-4 font-semibold text-white transition hover:bg-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2">
+            Try again
+          </button>
+        </section>
+      ) : unitsLoading ? (
         <div className="flex justify-center py-20">
           <Loader2 className="animate-spin text-blue-600" size={30} />
         </div>
