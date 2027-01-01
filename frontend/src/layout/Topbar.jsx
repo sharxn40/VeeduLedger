@@ -60,7 +60,7 @@ const Topbar = () => {
         <div className="flex items-center gap-2 md:gap-3">
           {/* User Profile */}
           <div className="flex items-center gap-2 px-1 py-1 md:px-2 md:py-1.5 rounded-xl">
-            <div className={`w-9 h-9 md:w-10 md:h-10 rounded-full bg-gradient-to-tr ${userData?.role === 'admin' ? 'from-amber-500 to-orange-600' : 'from-blue-500 to-indigo-600'} flex items-center justify-center text-white font-black text-sm shadow-lg shadow-blue-600/10 border-2 border-white`}>
+            <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-gray-800 flex items-center justify-center text-white font-black text-sm shadow-sm border-2 border-white">
               {currentUser?.photoURL ? (
                 <img src={currentUser.photoURL} alt="Avatar" className="w-full h-full rounded-full object-cover" />
               ) : (

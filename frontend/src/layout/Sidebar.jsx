@@ -42,7 +42,7 @@ const Sidebar = () => {
       {/* Branding */}
       <Link to="/dashboard" className="p-6 block hover:opacity-80 transition-opacity">
         <h1 className="text-2xl font-bold tracking-tight text-white">
-          Veedu<span className="text-blue-500">Ledger</span>
+          Veedu<span className="text-white">Ledger</span>
         </h1>
         <p className="text-[10px] text-gray-400 mt-1 uppercase tracking-wider font-medium">
           Track your property. Manage with clarity.

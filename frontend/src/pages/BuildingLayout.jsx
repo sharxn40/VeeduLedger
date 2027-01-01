@@ -49,23 +49,23 @@ const BuildingLayout = () => {
   const getStatusConfig = (status) => {
     switch (status) {
       case 'paid': return {
-        bg: 'bg-emerald-500',
-        text: 'text-white',
-        shadow: 'shadow-lg shadow-emerald-500/20',
+        bg: 'bg-gray-100',
+        text: 'text-gray-900',
+        shadow: 'border border-gray-400 shadow-sm',
         label: 'Occupied (Paid)',
         badge: 'bg-emerald-50'
       };
       case 'pending': return {
-        bg: 'bg-amber-500',
-        text: 'text-white',
-        shadow: 'shadow-lg shadow-amber-500/20',
+        bg: 'bg-gray-300',
+        text: 'text-gray-900',
+        shadow: 'border-2 border-gray-600 shadow-sm',
         label: 'Occupied (Pending)',
         badge: 'bg-amber-50'
       };
       case 'vacant': return {
-        bg: 'bg-red-500',
-        text: 'text-white',
-        shadow: 'shadow-lg shadow-red-500/20',
+        bg: 'bg-white',
+        text: 'text-gray-900',
+        shadow: 'border-2 border-dashed border-gray-500 shadow-sm',
         label: 'Vacant',
         badge: 'bg-red-50'
       };
@@ -122,15 +122,15 @@ const BuildingLayout = () => {
       {/* Legend Card */}
       <div className="card p-6 bg-white border-none shadow-xl shadow-gray-100/50 flex flex-wrap gap-8 items-center">
         <div className="flex items-center gap-3">
-          <div className="w-5 h-5 rounded-lg bg-emerald-500 shadow-md shadow-emerald-500/20"></div>
+          <div className="w-5 h-5 rounded-md border border-gray-400 bg-gray-100"></div>
           <span className="text-sm font-bold text-gray-600">Rent Received</span>
         </div>
         <div className="flex items-center gap-3">
-          <div className="w-5 h-5 rounded-lg bg-amber-500 shadow-md shadow-amber-500/20"></div>
+          <div className="w-5 h-5 rounded-md border-2 border-gray-600 bg-gray-300"></div>
           <span className="text-sm font-bold text-gray-600">Payment Pending</span>
         </div>
         <div className="flex items-center gap-3">
-          <div className="w-5 h-5 rounded-lg bg-red-500 shadow-md shadow-red-500/20"></div>
+          <div className="w-5 h-5 rounded-md border-2 border-dashed border-gray-500 bg-white"></div>
           <span className="text-sm font-bold text-gray-600">Vacant Unit</span>
         </div>
         <div className="ml-auto hidden lg:flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-300">
