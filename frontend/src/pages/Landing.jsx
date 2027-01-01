@@ -1,89 +1,94 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, Check, CreditCard, FileText, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, Building2, CreditCard, FileText, Users } from 'lucide-react';
 
-const Landing = () => {
-  const features = [
-    { icon: Building2, title: 'Properties and units', detail: 'Keep buildings, units, and occupancy in one place.' },
-    { icon: CreditCard, title: 'Rent tracking', detail: 'See what has been recorded and what is still due.' },
-    { icon: Users, title: 'Tenant access', detail: 'Invite tenants to a simple view of their rent and bills.' },
-    { icon: FileText, title: 'Bills and records', detail: 'Keep utility bills alongside the property they belong to.' }
-  ];
+const features = [
+  { icon: Building2, title: 'Properties and units', detail: 'Keep buildings, floors, and occupancy organized together.' },
+  { icon: CreditCard, title: 'Rent records', detail: 'Record payments and see what is still due.' },
+  { icon: Users, title: 'Tenant portal', detail: 'Give each tenant access to their own rent and bill details.' },
+  { icon: FileText, title: 'Bills and documents', detail: 'Keep utility bills and property records easy to find.' }
+];
 
-  return (
-    <div className="min-h-screen bg-[#f6f5f1] text-slate-900">
-      <header className="border-b border-slate-200/80 bg-[#f6f5f1]">
-        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8" aria-label="Main navigation">
-          <Link to="/" className="text-xl font-bold tracking-tight text-slate-950">Veedu<span className="text-blue-700">Ledger</span></Link>
-          <div className="flex items-center gap-3">
-            <Link to="/login" className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-white">Sign in</Link>
-            <Link to="/signup" className="rounded-lg bg-blue-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900">Create account</Link>
-          </div>
-        </nav>
-      </header>
-
-      <main>
-        <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-14 pt-12 sm:px-8 md:grid-cols-[1.08fr_0.92fr] md:items-center md:pb-20 md:pt-16">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-800">Property management, made clearer</p>
-            <h1 className="mt-4 max-w-xl text-4xl font-semibold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl md:text-6xl">A calmer way to manage your properties.</h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-slate-600">Keep your buildings, tenants, rent records, and utility bills together—without juggling spreadsheets and messages.</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link to="/signup" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-blue-800 px-5 text-sm font-semibold text-white hover:bg-blue-900">Get started <ArrowRight size={17} /></Link>
-              <Link to="/login" className="inline-flex min-h-12 items-center rounded-lg border border-slate-300 bg-transparent px-5 text-sm font-semibold text-slate-800 hover:bg-white">Sign in</Link>
-            </div>
-            <p className="mt-4 flex items-center gap-2 text-xs text-slate-500"><ShieldCheck size={15} /> Tenant access is limited to their own portal records.</p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_50px_-32px_rgba(15,23,42,0.28)] sm:p-6">
-            <div className="flex items-start justify-between border-b border-slate-100 pb-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Portfolio snapshot</p>
-                <h2 className="mt-1 text-lg font-semibold text-slate-950">Your properties, at a glance</h2>
-              </div>
-              <span className="rounded-lg bg-[#f2f1ec] p-2.5 text-slate-700"><Building2 size={20} /></span>
-            </div>
-            <div className="grid grid-cols-2 divide-x divide-y divide-slate-100">
-              <div className="py-5 pr-4"><p className="text-xs font-medium text-slate-500">Rent received</p><p className="mt-1 text-2xl font-semibold text-slate-950">₹42,000</p><p className="mt-1 text-xs text-slate-500">This month</p></div>
-              <div className="py-5 pl-4"><p className="text-xs font-medium text-slate-500">Still due</p><p className="mt-1 text-2xl font-semibold text-slate-950">₹8,000</p><p className="mt-1 text-xs text-slate-500">Across 2 units</p></div>
-              <div className="flex items-center gap-3 py-4 pr-4"><span className="rounded-lg bg-emerald-50 p-2 text-emerald-800"><Check size={16} /></span><div><p className="text-sm font-semibold text-slate-900">5 of 6 units occupied</p><p className="text-xs text-slate-500">SS Buildings</p></div></div>
-              <div className="flex items-center gap-3 py-4 pl-4"><span className="rounded-lg bg-amber-50 p-2 text-amber-800"><FileText size={16} /></span><div><p className="text-sm font-semibold text-slate-900">1 bill to review</p><p className="text-xs text-slate-500">Keep due dates visible</p></div></div>
-            </div>
-            <div className="mt-1 rounded-xl bg-[#f6f5f1] px-4 py-3 text-xs leading-5 text-slate-600">A sample overview of the rent, units, and records you can manage in VeeduLedger.</div>
-          </div>
-        </section>
-
-        <section className="border-y border-slate-200 bg-white">
-          <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 md:py-12">
-            <div className="mb-7 max-w-xl">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-800">One place for the essentials</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Less searching. More confidence in the details.</h2>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {features.map(({ icon: Icon, title, detail }) => (
-                <article key={title} className="border-t-2 border-slate-200 pt-4">
-                  <Icon size={20} className="text-blue-800" />
-                  <h3 className="mt-3 text-sm font-semibold text-slate-950">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-600">{detail}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between md:py-12">
-          <div><h2 className="text-xl font-semibold tracking-tight text-slate-950">Ready to get your property records in order?</h2><p className="mt-1 text-sm text-slate-600">Create an account and add your first property.</p></div>
-          <Link to="/signup" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-blue-800 px-4 text-sm font-semibold text-white hover:bg-blue-900">Create your account <ArrowRight size={16} /></Link>
-        </section>
-      </main>
-
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <span className="font-semibold text-slate-700">VeeduLedger</span>
-          <span>Property records, kept clear.</span>
+const Landing = () => (
+  <div className="min-h-screen bg-white text-neutral-950">
+    <header className="border-b border-neutral-200">
+      <nav className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-5 sm:px-8" aria-label="Main navigation">
+        <Link to="/" className="text-xl font-bold tracking-tight text-neutral-950">VeeduLedger</Link>
+        <div className="flex items-center gap-2 sm:gap-4">
+          <Link to="/login" className="rounded-lg px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-100">Sign in</Link>
+          <Link to="/signup" className="rounded-lg bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-700">Create account</Link>
         </div>
-      </footer>
-    </div>
-  );
-};
+      </nav>
+    </header>
+
+    <main>
+      <section className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-14 md:py-20">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-neutral-500">Property management, made clear</p>
+          <h1 className="mt-4 max-w-xl text-4xl font-semibold leading-[1.08] tracking-tight text-neutral-950 sm:text-5xl md:text-6xl">Your properties, in order.</h1>
+          <p className="mt-5 max-w-lg text-base leading-7 text-neutral-600 sm:text-lg">Manage buildings, tenants, rent, and bills from one focused workspace.</p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link to="/signup" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-neutral-950 px-5 text-sm font-semibold text-white transition hover:bg-neutral-700">Get started <ArrowRight size={17} /></Link>
+            <Link to="/login" className="inline-flex min-h-12 items-center rounded-lg border border-neutral-300 px-5 text-sm font-semibold text-neutral-800 transition hover:bg-neutral-100">Sign in</Link>
+          </div>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50 shadow-[0_24px_60px_-42px_rgba(0,0,0,0.35)]">
+          <div className="flex items-center justify-between border-b border-neutral-200 bg-white px-5 py-4 sm:px-6">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Owner workspace</p>
+              <h2 className="mt-1 text-lg font-semibold tracking-tight">Everything in its place</h2>
+            </div>
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-neutral-950 text-white"><Building2 size={19} /></span>
+          </div>
+          <div className="space-y-2 p-3 sm:p-4">
+            {[
+              ['Properties', 'Buildings and units', Building2],
+              ['Tenants', 'Leases and portal access', Users],
+              ['Rent', 'Payments and due records', CreditCard],
+              ['Bills', 'Utility costs and documents', FileText]
+            ].map(([title, detail, Icon]) => (
+              <div key={title} className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-neutral-100 text-neutral-800"><Icon size={17} /></span>
+                <div className="min-w-0"><p className="text-sm font-semibold text-neutral-950">{title}</p><p className="mt-0.5 text-xs text-neutral-500">{detail}</p></div>
+                <ArrowRight size={15} className="ml-auto shrink-0 text-neutral-400" />
+              </div>
+            ))}
+          </div>
+          <p className="border-t border-neutral-200 px-5 py-3 text-xs text-neutral-500 sm:px-6">A simple overview of the tools inside VeeduLedger.</p>
+        </div>
+      </section>
+
+      <section className="border-y border-neutral-200 bg-neutral-50">
+        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
+          <div className="mb-7 max-w-xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-neutral-500">Built for the everyday work</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">The details you need, without the clutter.</h2>
+          </div>
+          <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map(({ icon: Icon, title, detail }) => (
+              <article key={title} className="border-t border-neutral-300 pt-4">
+                <Icon size={19} className="text-neutral-700" />
+                <h3 className="mt-3 text-sm font-semibold text-neutral-950">{title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-neutral-600">{detail}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-9 sm:px-8 md:flex-row md:items-center md:justify-between md:py-11">
+        <div><h2 className="text-xl font-semibold tracking-tight">Get your property records in order.</h2><p className="mt-1 text-sm text-neutral-600">Create an account to set up your workspace.</p></div>
+        <Link to="/signup" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-neutral-950 px-4 text-sm font-semibold text-white transition hover:bg-neutral-700">Create your account <ArrowRight size={16} /></Link>
+      </section>
+    </main>
+
+    <footer className="border-t border-neutral-200">
+      <div className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-5 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <span className="font-semibold text-neutral-800">VeeduLedger</span>
+        <span>Property records, kept clear.</span>
+      </div>
+    </footer>
+  </div>
+);
 
 export default Landing;
